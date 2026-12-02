@@ -33,6 +33,6 @@
 - [x] T016 [US3] Bump release metadata to v1.4.0 and the hook count to 6, including `validate-release-readiness.ps1` and its self-test fixtures
 - [x] T017 [US3] Run `bash tests/run-all.sh`, ShellCheck, and the emulated readiness checks
 - [x] T018 [US3] Run pre-release sandbox cycles for the Claude and Codex integrations, plus live Codex and Claude Code guard-skill runs
-- [ ] T019 [US3] Open the pull request, merge it, and push tag `v1.4.0`; confirm the Linux, Windows, macOS, and publish jobs pass
-- [ ] T020 [US3] Install the published ZIP from its public URL in `../test_specify_superpower`, record the artifact SHA-256 and workflow evidence in `verification.md` and the submission body
-- [ ] T021 [US3] Reply on and close issues #19–#22 and file the upstream Extension Submission issue
+- [x] T019 [US3] Open the pull request, merge it, and push tag `v1.4.0`; confirm the Linux, Windows, macOS, and publish jobs pass
+- [x] T020 [US3] Install the published ZIP from its public URL in `../test_specify_superpower`, record the artifact SHA-256 and workflow evidence in `verification.md` and the submission body
+- [x] T021 [US3] Reply on and close issues #19–#22 and file the upstream Extension Submission issue
