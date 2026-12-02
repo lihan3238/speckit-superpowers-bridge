@@ -88,9 +88,9 @@ hooks:
 
     $url = "https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v$DownloadUrlVersion/speckit-superpowers-bridge-v$DownloadUrlVersion.zip"
     $catalogProvides = if ($CatalogHasCapabilityCounts) {
-        '  "provides": { "commands": 3, "hooks": 5 }'
+        '  "provides": { "commands": 3, "hooks": 6 }'
     } else {
-        '  "provides": { "commands": 2, "hooks": 5 }'
+        '  "provides": { "commands": 2, "hooks": 6 }'
     }
     $catalogOfficialFields = if ($CatalogHasOfficialFields) {
         @"
@@ -198,7 +198,7 @@ https://github.com/lihan3238/speckit-superpowers-bridge/releases/latest/download
 
 ### Number of Hooks
 
-5
+6
 $supportMatrix
 $validationSummary
 $officialSections

@@ -10,6 +10,20 @@ $script:BridgeTaskIdRegex = '^- \[ \] T\d+'
 # Deferred-exemption header regex per FR-005 + Clarifications Q6 (Option A).
 $script:BridgeDeferredHeaderRegex = '^#+\s+.*\b(deferred|optional|out of scope|won.?t do|future|wontfix|backlog)\b'
 
+function Resolve-BridgeFeaturePath {
+    <#
+    .SYNOPSIS
+    Return the filesystem path of a handoff feature_directory. update-handoff keeps
+    feature directories outside the repository absolute, so rooted paths are used as-is.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][string]$RepoRoot,
+        [Parameter(Mandatory = $true)][string]$FeatureDirectory
+    )
+    if ([System.IO.Path]::IsPathRooted($FeatureDirectory)) { return $FeatureDirectory }
+    return (Join-Path $RepoRoot $FeatureDirectory)
+}
+
 function Get-PendingTaskCount {
     <#
     .SYNOPSIS
@@ -158,7 +172,7 @@ function Write-BridgeStateSummary {
     $tasksPath = $null
     $pending = $null
     if (-not [string]::IsNullOrWhiteSpace($featureDir)) {
-        $tasksPath = Join-Path $RepoRoot (Join-Path $featureDir "tasks.md")
+        $tasksPath = Join-Path (Resolve-BridgeFeaturePath -RepoRoot $RepoRoot -FeatureDirectory $featureDir) "tasks.md"
         $pending = Get-PendingTaskCount -TasksPath $tasksPath
     }
 
@@ -287,7 +301,7 @@ function Get-NextCommandRecommendation {
     $hasFeatureDir = $false; $hasSpec = $false; $hasPlan = $false; $hasTasks = $false
     $featureFull = ''
     if ($featureDir) {
-        $featureFull = if ([System.IO.Path]::IsPathRooted($featureDir)) { $featureDir } else { Join-Path $RepoRoot $featureDir }
+        $featureFull = Resolve-BridgeFeaturePath -RepoRoot $RepoRoot -FeatureDirectory $featureDir
         if (Test-Path -LiteralPath $featureFull -PathType Container) {
             $hasFeatureDir = $true
             $hasSpec = Test-Path -LiteralPath (Join-Path $featureFull 'spec.md') -PathType Leaf
@@ -337,7 +351,7 @@ function Write-BridgeStateSummaryFull {
 
     $pending = $null
     if (-not [string]::IsNullOrWhiteSpace($featureDir)) {
-        $tasksPath = Join-Path $RepoRoot (Join-Path $featureDir "tasks.md")
+        $tasksPath = Join-Path (Resolve-BridgeFeaturePath -RepoRoot $RepoRoot -FeatureDirectory $featureDir) "tasks.md"
         $pending = Get-PendingTaskCount -TasksPath $tasksPath
     }
 

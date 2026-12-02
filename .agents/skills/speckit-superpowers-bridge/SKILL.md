@@ -26,12 +26,12 @@ This skill is the **thin orchestrator** between Spec Kit (design) and Superpower
    ```bash
    bash .specify/extensions/speckit-superpowers-bridge/scripts/bash/update-handoff.sh --status executing --feature-directory <project-relative-path> --actor codex
    ```
-5. Derive a disposable adapter plan outside `.superpowers/sdd/` (for example, a stable repository/feature-derived OS temporary path reused on resume) from the canonical `tasks.md`. Each adapter entry MUST use a `### Task N: T###` heading and copy the exact Spec Kit task text; include pointers to `spec.md`, `plan.md`, the constitution, and the global constraints. Do not change the task meaning or create a second requirements source.
-6. Invoke `superpowers:executing-plans` against that adapter. Superpowers 6.4.2 executes it inline and requires the heading format; it cannot consume Spec Kit checkbox lines directly.
+5. Derive a disposable adapter plan outside `.superpowers/sdd/` (for example, a stable repository/feature-derived OS temporary path reused on resume) from the canonical `tasks.md`. Each adapter entry MUST use a `### Task N: T###` heading, where `N` is the number in the Spec Kit task ID (`T017` becomes `### Task 17: T017`), and copy the exact Spec Kit task text; include pointers to `spec.md`, `plan.md`, the constitution, and the global constraints. Do not change the task meaning or create a second requirements source.
+6. Invoke `superpowers:executing-plans` against that adapter from inside the feature's git working tree. Superpowers 7.0.2 executes it inline and requires the heading format; it cannot consume Spec Kit checkbox lines directly.
 7. After each native task completes, update the corresponding canonical `tasks.md` checkbox and verify the adapter and canonical task ID agree. Remove the temporary adapter after execution.
 8. At completion of all tasks, invoke `superpowers:verification-before-completion`.
-9. Invoke `superpowers:requesting-code-review`.
-10. Invoke `superpowers:finishing-a-development-branch`.
+9. Make sure the whole-branch review ran. `executing-plans` already ends with one based on `superpowers:requesting-code-review`; invoke `superpowers:requesting-code-review` only if that review did not run.
+10. Make sure `superpowers:finishing-a-development-branch` ran. `executing-plans` already ends with it; invoke it only if it did not run, and never twice.
 11. Fire the `after_implement` extension hooks from `.specify/extensions.yml` (see "Extension hooks" below).
 12. Transition handoff to `complete` with the same platform flavor only after mandatory post-hooks succeed:
    ```powershell
@@ -85,13 +85,17 @@ If a mandatory `after_implement` hook fails, do not transition the handoff to `c
 leave the non-complete state visible for recovery. Declining an optional hook
 does not fail implementation.
 
-## Superpowers 6.4.2 adapter contract
+## Superpowers 7.0.2 adapter contract
 
 Spec Kit `tasks.md` remains the only source of requirements and completion
 status. Before invoking `superpowers:executing-plans`, create an ephemeral
 adapter plan outside the native `.superpowers/sdd/` workspace at a stable repository/feature-derived temporary path reused on resume. Give it a
 `Global Constraints` section, pointers to the active Spec Kit artifacts, and
-one `### Task N: T###` heading for every canonical task being executed. Under
+one `### Task N: T###` heading for every canonical task being executed, where
+`N` is the number in the Spec Kit task ID (`T017` becomes `### Task 17: T017`).
+Numbering from the task ID keeps every heading stable when the adapter is
+regenerated on resume, so the Superpowers ledger's `Task <N>: complete` lines
+keep naming the same Spec Kit tasks. Under
 each heading, copy the exact checkbox task text and its file paths. The
 adapter may add execution metadata needed by Superpowers, but it MUST NOT
 invent requirements or change ordering/dependencies. Mark the matching
@@ -99,9 +103,15 @@ checkbox in `tasks.md` only after the native task has completed and its
 verification passed. Remove the adapter after the lifecycle. If a task ID
 cannot be mapped exactly, stop and mark the handoff `blocked`.
 
-Superpowers 6.4.2's `executing-plans` skill executes this adapter inline.
-The bridge still invokes `verification-before-completion`, `requesting-code-review`,
-and `finishing-a-development-branch` explicitly. It does not invoke
+Superpowers 7.0.2's `executing-plans` skill executes this adapter inline.
+Its `task-brief` extractor needs an English `Task` heading followed by an ID
+that contains a digit; checkbox lines are not tasks to it. Run its helper
+scripts by absolute path from inside the feature's git working tree, which
+needs at least one commit; the adapter file itself stays in the temporary
+directory. `executing-plans` ends with a whole-branch review and
+`superpowers:finishing-a-development-branch`, so the bridge invokes
+`verification-before-completion` and runs review or branch finishing only
+when `executing-plans` skipped them. It does not invoke
 `superpowers:writing-plans` or `superpowers:brainstorming` for an active
 Spec Kit feature. `subagent-driven-development` remains an upstream option,
 not a new bridge command.
@@ -110,7 +120,7 @@ not a new bridge command.
 
 The hardcoded guard at `.specify/extensions/speckit-superpowers-bridge/scripts/powershell/guard-command.ps1` and `.specify/extensions/speckit-superpowers-bridge/scripts/bash/guard-command.sh` enforces, and this skill MUST respect:
 
-- Do not run `speckit.implement` while a handoff is `executing`.
+- Do not run `speckit.implement` while a handoff is `ready` or `executing`; to implement a feature with core `speckit.implement` instead, mark its handoff `blocked` first.
 - Do not invoke `superpowers:writing-plans` or `superpowers:brainstorming` when an active Spec Kit feature has `spec.md` and `plan.md`.
 - Do not edit `.specify/memory/constitution.md` while a handoff is `executing` - set the handoff to `blocked` first.
 - Do not add requirements beyond what `spec.md`, `plan.md`, and `tasks.md` already define.

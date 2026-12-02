@@ -9,8 +9,8 @@
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" /></a>
   <a href="https://github.com/lihan3238/speckit-superpowers-bridge/releases"><img alt="Bridge version" src="https://img.shields.io/github/v/release/lihan3238/speckit-superpowers-bridge?style=flat-square&label=bridge" /></a>
-  <a href="https://github.com/github/spec-kit"><img alt="Spec Kit verified 1.0.12" src="https://img.shields.io/badge/Spec_Kit-verified_1.0.12-success?style=flat-square" /></a>
-  <a href="https://github.com/obra/superpowers"><img alt="Superpowers verified 6.4.2" src="https://img.shields.io/badge/Superpowers-verified_6.4.2-success?style=flat-square" /></a>
+  <a href="https://github.com/github/spec-kit"><img alt="Spec Kit verified 1.4.6" src="https://img.shields.io/badge/Spec_Kit-verified_1.4.6-success?style=flat-square" /></a>
+  <a href="https://github.com/obra/superpowers"><img alt="Superpowers verified 7.0.2" src="https://img.shields.io/badge/Superpowers-verified_7.0.2-success?style=flat-square" /></a>
   <a href="https://github.com/github/spec-kit/blob/main/docs/community/extensions.md"><img alt="Spec Kit Marketplace listed" src="https://img.shields.io/badge/Spec_Kit_Marketplace-listed-blueviolet?style=flat-square" /></a>
 </p>
 
@@ -35,7 +35,7 @@
 | Codex 与 Claude Code 协作 | 共享 `.specify/superpowers-handoff.json` 契约，两端 bridge skill（桥技能）内容一致。 |
 | Windows（微软桌面操作系统）、Linux（开源操作系统）与 macOS（苹果桌面操作系统）都能验证 | 同一个 ZIP（压缩归档格式）同时带 Bash（Bourne Again Shell，命令解释器）与 Windows PowerShell（微软命令行外壳）flavor（脚本变体），release gate（发布门禁）覆盖三个平台。 |
 | 插件市场需要的可信证据 | `bridge-status --readiness`、package validation（软件包校验）、确定性 release ZIP（发布压缩包）、已发布 SHA256（Secure Hash Algorithm 256-bit，安全哈希算法 256 位）证据。 |
-| 最小运行负担 | 3 个命令、5 个 hook（钩子）、每种 shell（命令外壳）flavor 6 个小状态脚本，无 runtime（运行时）service。 |
+| 最小运行负担 | 3 个命令、6 个 hook（钩子）、每种 shell（命令外壳）flavor 6 个小状态脚本，无 runtime（运行时）service。 |
 
 安装当前稳定版：
 
@@ -65,11 +65,19 @@ specify extension add speckit-superpowers-bridge \
 
 1. `specify init` 用你选的 Agent（编码代理）integration（集成）初始化一个 Spec Kit 项目。
 2. `specify extension add ... /releases/latest/download/...` 从稳定别名 URL（Uniform Resource Locator，统一资源定位符）安装桥（始终解析到最新发布 —— 后续发布永不失效）。
-3. Spec Kit 在 `.specify/extensions.yml` 注册桥的 3 个命令 + 5 个 hook。
+3. Spec Kit 在 `.specify/extensions.yml` 注册桥的 3 个命令 + 6 个 hook。
 4. 桥在 `.specify/extensions/speckit-superpowers-bridge/scripts/` 写入边界 guard（守卫）。
 5. 跑一个 feature（功能）：`/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks`。
-6. `after_tasks` 钩子自动触发 —— 桥写出 `.specify/superpowers-handoff.json`，status 为 `executing`。
-7. `/speckit-superpowers-bridge`（Claude Code）或 `$speckit-superpowers-bridge`（Codex）把 canonical `tasks.md` 映射到一次性的 `Task N` adapter，交给原生 `superpowers:executing-plans`，然后执行 verification + code review + branch finishing。handoff 转为 `complete`。
+6. `after_tasks` 钩子自动触发 —— 桥为 `.specify/feature.json` 中的当前 feature 写出 `.specify/superpowers-handoff.json`，status 为 `ready`。
+7. `/speckit-superpowers-bridge`（Claude Code）或 `$speckit-superpowers-bridge`（Codex）把 handoff 转为 `executing`，把 canonical `tasks.md` 映射到一次性的 `Task N` adapter，交给原生 `superpowers:executing-plans`，并确认 verification + code review + branch finishing 都已执行。handoff 转为 `complete`。
+
+handoff 处于 `ready` 或 `executing` 时，guard 会拒绝 `/speckit-implement`：请通过桥实现。若某个 feature 想改用核心 `speckit.implement`，先把它的 handoff 标为 `blocked`。
+
+Spec Kit 自带的 “Full SDD Cycle” workflow（工作流，`specify workflow run speckit`）最后一步是 `speckit.implement`。每个项目添加一次桥的 overlay（工作流覆盖层），让这一步改走桥：
+
+```bash
+specify workflow overlay add .specify/extensions/speckit-superpowers-bridge/workflows/speckit-superpowers-bridge-overlay.yml
+```
 
 > [!TIP]
 > 只有一个模糊的想法？在 `/speckit-specify` 之前先跑 `superpowers:brainstorming`。桥的 guard 在「pre-spec（规格前）」窗口允许这条路径 —— 产出的 design doc（设计文档）落在 `docs/superpowers/specs/<date>-<topic>-design.md`，你可以把它的相对路径写进 `/speckit-specify` 的描述里，LLM（Large Language Model，大语言模型）会把它当作 context（上下文）。参见 feature [010-prespec-brainstorming](specs/010-prespec-brainstorming/spec.md) 中记录的生命周期决策。
@@ -88,8 +96,11 @@ v1.1.0 是 Superpowers 6.0.0 兼容对齐版本：将「已验证的 Superpowers
 
 v1.2.0 让桥成为 `speckit.implement` 真正的即插即用替代：它会分发相同的 `before_implement` / `after_implement` extension hook（扩展生命周期钩子），输出 Spec Kit 规定的强制 `EXECUTE_COMMAND:` 指令，实际调用并等待每个强制 hook，并在 handoff 变成 `complete` 前完成 post-hook（后置钩子）。本版本还修复 Issue（问题单）#13：Bash handoff 写入器不再依赖 GNU（GNU 工具链）的专有缺失路径参数，因此标准 macOS 环境无需 GNU coreutils（GNU 核心工具集）。没有新增命令、注册 hook、状态文件、schema（数据结构规范）或 guard rule（守卫规则）。参见 [`specs/018-release-0-16-4-hardening/spec.md`](specs/018-release-0-16-4-hardening/spec.md)。
 
-Spec Kit 1.0.12 与 Superpowers 6.4.2 是当前已审计的开发基线。桥接器采用最新的 git 与 agent-context 源码、命令占位符、Spec Kit 对 malformed registry（格式错误注册表）的 parser-error（解析器错误）报告契约，并为 Superpowers 的 `Task N` 标题契约生成一次性 task adapter（任务适配文件）。runtime floor（运行时下限）仍为 `>=0.8.10`；桥没有新增 parallel hook runner（并行钩子执行器）、planner（规划器）或状态机。Superpowers 6.4.2 保留桥调用的所有 skill（技能）名称，heading-based executor（标题驱动执行器）由 canonical `tasks.md` 通过一次性执行脚手架供给任务。
+Spec Kit 1.4.6 与 Superpowers 7.0.2 是当前已审计的开发基线。runtime floor（运行时下限）仍为 `>=0.8.10`；桥没有新增 parallel hook runner（并行钩子执行器）、planner（规划器）或状态机。Superpowers 7.0.2 保留桥调用的所有 skill（技能）名称，heading-based executor（标题驱动执行器）由 canonical `tasks.md` 通过一次性执行脚手架供给任务。
+
 v1.3.0 对齐 Spec Kit 1.0.12 与 Superpowers 6.4.2。它按当前 parser-error 契约报告格式错误的扩展注册表，并在原生 Superpowers 工作区之外用稳定的一次性文件，把 Spec Kit checkbox task（复选框任务）适配为 Superpowers 6.4.2 要求的 `Task N` 标题。canonical `tasks.md` 仍是唯一 requirements（需求）与 completion（完成状态）来源；三条 command、五个 hook、handoff v1、guard、actor、stable-alias 与 `>=0.8.10` runtime floor 契约均保持不变。参见 [`specs/019-update-latest-upstreams/spec.md`](specs/019-update-latest-upstreams/spec.md)。
+
+v1.4.0 修复 issue #19–#22，并对齐 Spec Kit 1.4.6 与 Superpowers 7.0.2。新增的 `before_constitution` 钩子让 constitution（项目宪章）守卫真正生效；handoff 处于 `ready` 时 guard 也会拒绝 `speckit.implement`，并通过 workflow overlay 让自带的 `speckit` 工作流改走桥。新写入的 `ready` handoff 以 `.specify/feature.json` 为准，两种 guard 都能正确处理绝对路径的 feature 目录。适配器的任务编号改为取自 Spec Kit 任务 ID，中断后续跑时编号保持不变。参见 [`specs/021-issue-fixes-latest-upstreams/spec.md`](specs/021-issue-fixes-latest-upstreams/spec.md)。
 
 
 | 目标 | 状态 | 证据 |
@@ -97,8 +108,8 @@ v1.3.0 对齐 Spec Kit 1.0.12 与 Superpowers 6.4.2。它按当前 parser-error 
 | Linux Bash | 已验证 | 完整 smoke suite（冒烟测试套件）+ release artifact sandbox cycle（发布产物隔离验证循环）。 |
 | Windows PowerShell 5.1+ | 已验证 | 原生 PowerShell smoke + release artifact sandbox cycle。旧 Windows Spec Kit CLI 在 GBK 控制台渲染 Rich 符号时可设置 `PYTHONUTF8=1`。 |
 | macOS Bash | 发布门禁 | 发布前必须通过原生托管 macOS 冒烟与可移植性回归；不宣称本地公共发布包 sandbox 验证。 |
-| Codex | 已验证 | 当前源码与 sandbox 检查使用 Codex CLI（命令行界面）`0.157.1`。 |
-| Claude Code | 集成已验证 | 本地 Claude Code `2.1.283` 的 Spec Kit 受管集成状态与 Claude/Codex skill parity（技能一致性）契约通过；不新增 live provider（在线供应方）行为声明。 |
+| Codex | 已验证 | Codex CLI（命令行界面）`0.172.0` 在 sandbox 中实际调用了生成的桥 guard 技能；Spec Kit 1.4.6 为 Codex 集成生成全部桥技能。 |
+| Claude Code | 已验证 | Claude Code `2.1.334` 完成了 v1.4.0 的实现与验证，并在 sandbox 中实际调用了生成的桥 guard 技能。 |
 
 安装后运行轻量 readiness 检查：
 
@@ -243,7 +254,7 @@ specify extension add --dev (Join-Path $tmp.FullName "speckit-superpowers-bridge
 **固定版本安装**（用来可复现地安装某个精确版本）：
 
 ```powershell
-specify extension add speckit-superpowers-bridge --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.3.0/speckit-superpowers-bridge-v1.3.0.zip
+specify extension add speckit-superpowers-bridge --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
 ```
 
 </details>
@@ -278,7 +289,7 @@ sudo dnf install bash jq      # Fedora
 4. /speckit-plan                    （生成 plan.md + research.md + data-model.md + contracts/）
 5. /speckit-tasks                   （生成 tasks.md）
                        │
-                       │ after_tasks 钩子触发 → 写入 handoff JSON；status=executing
+                       │ after_tasks 钩子触发 → 写入 handoff JSON；status=ready
                        ▼
 6. /speckit-superpowers-bridge      （Claude Code）  或  $speckit-superpowers-bridge  （Codex）
        │
@@ -367,21 +378,21 @@ v0.2.x 中存在的 6 个元命令（`audit`、`validate`、`parity`、`recommen
 <details>
 <summary><strong>维护与版本（Maintenance and versioning）</strong></summary>
 
-本版本（v1.3.0）针对以下版本验证：
+本版本（v1.4.0）针对以下版本验证：
 
-- **Spec Kit** `1.0.12`：用于仓库 bootstrap（初始化）、Linux Bash 验证与 v1.3.0 发布 sandbox；runtime floor 仍为 `>=0.8.10`
-- **Superpowers** `6.4.2`
-- **Codex CLI** `0.147.0`
-- **Claude Code** `2.1.233`
+- **Spec Kit** `1.4.6`：用于仓库 bootstrap（初始化）、Linux Bash 验证与 v1.4.0 发布 sandbox；runtime floor 仍为 `>=0.8.10`
+- **Superpowers** `7.0.2`
+- **Codex CLI** `0.172.0`
+- **Claude Code** `2.1.334`
 
-verified metadata 记录在 [`.specify/extensions/speckit-superpowers-bridge/verified-versions.json`](.specify/extensions/speckit-superpowers-bridge/verified-versions.json) —— 项目自有、只做增量扩展的 schema，在 bridge release 或上游兼容基线变化时刷新。v1.3.0 记录 bridge、上游工具、平台和真实 Agent 行；缺失或 blocked 的行不会被宣传为 verified。
+verified metadata 记录在 [`.specify/extensions/speckit-superpowers-bridge/verified-versions.json`](.specify/extensions/speckit-superpowers-bridge/verified-versions.json) —— 项目自有、只做增量扩展的 schema，在 bridge release 或上游兼容基线变化时刷新。v1.4.0 记录 bridge、上游工具、平台和真实 Agent 行；缺失或 blocked 的行不会被宣传为 verified。
 
 当上游工具的新版破坏了桥，我们要么修补桥脚本，要么在 `CHANGELOG.md` 中钉住已验证的兼容版本。
 
-Spec Kit `0.9.x` 已把 coding-agent context（编码代理上下文）更新迁移到 bundled（内置）`agent-context` 扩展。桥的运行时不依赖这个扩展，所以 `requires.speckit_version` 仍保持 `>=0.8.10`；本仓库跟踪当前 1.0.12 的 `agent-context` 与 `git` 源码，只为保持自身的 Spec Kit project bootstrap 最新。
+Spec Kit `0.9.x` 已把 coding-agent context（编码代理上下文）更新迁移到 bundled（内置）`agent-context` 扩展。桥的运行时不依赖这个扩展，所以 `requires.speckit_version` 仍保持 `>=0.8.10`；本仓库跟踪当前 1.4.6 的 `agent-context` 与 `git` 源码，只为保持自身的 Spec Kit project bootstrap 最新。
 
 > [!NOTE]
-> **自 v0.6.0 起**，marketplace 的 `download_url` 与版本号解耦。它永久指向 `https://github.com/lihan3238/speckit-superpowers-bridge/releases/latest/download/speckit-superpowers-bridge.zip`，由 GitHub 的 `/releases/latest/` 别名解析。后续桥 release 不再编辑 `download_url`，只在 `marketplace/catalog-entry.json` 里 bump `version`。这消除了一类反复出现的「每个版本编辑一次」工作量和漂移面 —— 是 Principle VI 能取得的最小一次胜利。
+> **自 v0.6.0 起**，marketplace 的 `download_url` 与版本号解耦。它永久指向 `https://github.com/lihan3238/speckit-superpowers-bridge/releases/latest/download/speckit-superpowers-bridge.zip`，由 GitHub 的 `/releases/latest/` 别名解析。后续桥 release 不再编辑 `download_url`，只在 `marketplace/catalog-entry.json` 里 bump `version`。这消除了一类反复出现的「每个版本编辑一次」工作量和漂移面 —— 是 Principle VI 能取得的最小一次胜利。Spec Kit 官方 community catalog（社区目录）只接受固定到具体版本的下载 URL，所以向上游提交目录更新时使用 `releases/download/vX.Y.Z/speckit-superpowers-bridge-vX.Y.Z.zip`，并附上 ZIP 的 SHA-256。
 
 </details>
 

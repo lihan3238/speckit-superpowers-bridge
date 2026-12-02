@@ -10,8 +10,8 @@ Block commands that would overlap Spec Kit / Superpowers responsibilities. The g
 
 The guard evaluates these 5 rules in order; the first match wins:
 
-1. **Deny** `speckit.implement` when handoff status is `executing`.
-2. **Deny** `superpowers:writing-plans` or `superpowers:brainstorming` when the active feature directory has both `spec.md` AND `plan.md`.
+1. **Deny** `speckit.implement` when handoff status is `ready` or `executing`: the handed-off feature is implemented through the bridge (`/speckit-superpowers-bridge` on Claude Code, `$speckit-superpowers-bridge` on Codex). To implement a feature with core `speckit.implement` instead, mark its handoff `blocked` first.
+2. **Deny** `superpowers:writing-plans` or `superpowers:brainstorming` when the active feature directory has both `spec.md` AND `plan.md`. Absolute feature directories (for example, features outside the repository) are used as-is.
 3. **Deny** `speckit.constitution` when handoff status is `executing` (set the handoff to `blocked` first to repair the constitution).
 4. **Allow** any other `speckit.*` action — design and clarification commands are always permitted.
 5. **Default allow** for anything not matched above.
@@ -21,6 +21,16 @@ There is no disposition matrix and no JSON config; adding a rule is a one-line `
 ## Execution
 
 Map the triggering hook or requested skill to an action and run the platform flavor selected by `.specify/init-options.json.script`.
+
+| Triggering hook | Action |
+|---|---|
+| `before_constitution` | `speckit.constitution` |
+| `before_clarify` | `speckit.clarify` |
+| `before_plan` | `speckit.plan` |
+| `before_tasks` | `speckit.tasks` |
+| `before_implement` | `speckit.implement` |
+
+A requested Superpowers skill maps to its skill ID, for example `superpowers:writing-plans`.
 
 ```powershell
 .\.specify\extensions\speckit-superpowers-bridge\scripts\powershell\guard-command.ps1 -Action <action> -Actor <codex|claude|unknown>
@@ -35,7 +45,7 @@ Exit codes: `0` = allow, non-zero = deny (the reason is printed to stdout and re
 ## Examples
 
 ```powershell
-# Denied while handoff is executing
+# Denied while the handoff is ready or executing
 .\.specify\extensions\speckit-superpowers-bridge\scripts\powershell\guard-command.ps1 -Action speckit.implement -Actor claude
 
 # Allowed (Spec Kit design surface is always allowed)

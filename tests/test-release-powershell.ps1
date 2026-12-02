@@ -73,11 +73,54 @@ try {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action speckit.plan -Actor codex -TargetFeatureDirectory "specs/001-ps-release-smoke" | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "guard-command speckit.plan failed" }
 
+    # Issue #21: a ready handoff owns implementation, so core implement is denied.
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action speckit.implement -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 1) { Fail "issue #21: guard allowed speckit.implement while the handoff is ready" }
+
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $update -Status complete -FeatureDirectory "specs/001-ps-release-smoke" -Actor codex | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "update-handoff complete failed" }
 
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $archive -Actor codex | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "auto-archive-handoff failed" }
+
+    $handoffPath = Join-Path $tempRoot ".specify/superpowers-handoff.json"
+
+    # Issue #20: a new ready handoff follows .specify/feature.json, not the prior handoff.
+    $secondFeature = Join-Path $tempRoot "specs/002-ps-next-feature"
+    New-Item -ItemType Directory -Force -Path $secondFeature | Out-Null
+    foreach ($artifact in @("spec.md", "plan.md", "tasks.md")) {
+        Set-Content -LiteralPath (Join-Path $secondFeature $artifact) -Value "# $artifact`n" -Encoding UTF8
+    }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $update -Status complete -FeatureDirectory "specs/001-ps-release-smoke" -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "update-handoff complete (issue #20 setup) failed" }
+    Set-Content -LiteralPath $featureJson -Value '{ "feature_directory": "specs/002-ps-next-feature" }' -Encoding UTF8
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $update -Status ready -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "update-handoff ready (issue #20) failed" }
+    $handoff = Get-Content -LiteralPath $handoffPath -Raw | ConvertFrom-Json
+    if ($handoff.feature_directory -ne "specs/002-ps-next-feature") {
+        Fail "issue #20: ready handoff resolved '$($handoff.feature_directory)' instead of feature.json"
+    }
+
+    # Issue #22: an absolute in-repo target is used as-is by the guard.
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex -TargetFeatureDirectory $secondFeature | Out-Null
+    if ($LASTEXITCODE -ne 1) { Fail "issue #22: guard allowed writing-plans for an absolute in-repo target" }
+
+    # Issue #22: a sibling directory that shares the repo-root prefix stays absolute.
+    $siblingRoot = "$tempRoot-extra"
+    $siblingFeature = Join-Path $siblingRoot "specs/003-ps-sibling"
+    New-Item -ItemType Directory -Force -Path $siblingFeature | Out-Null
+    foreach ($artifact in @("spec.md", "plan.md", "tasks.md")) {
+        Set-Content -LiteralPath (Join-Path $siblingFeature $artifact) -Value "# $artifact`n" -Encoding UTF8
+    }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $update -Status ready -FeatureDirectory $siblingFeature -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "update-handoff ready (issue #22 sibling) failed" }
+    $handoff = Get-Content -LiteralPath $handoffPath -Raw | ConvertFrom-Json
+    if (-not [System.IO.Path]::IsPathRooted([string]$handoff.feature_directory) -or
+        -not ([string]$handoff.feature_directory).EndsWith("-extra/specs/003-ps-sibling")) {
+        Fail "issue #22: sibling feature directory was stored as '$($handoff.feature_directory)'"
+    }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 1) { Fail "issue #22: guard allowed writing-plans for an absolute handoff feature" }
 
     $psFiles = Get-ChildItem -LiteralPath $BridgeSource -Filter "*.ps1" -File
     foreach ($file in $psFiles) {
@@ -90,6 +133,7 @@ try {
 } finally {
     Pop-Location
     Remove-Item -Recurse -Force -LiteralPath $tempRoot -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force -LiteralPath "$tempRoot-extra" -ErrorAction SilentlyContinue
 }
 
 Write-Output "release-powershell-tests-ok"

@@ -1,0 +1,15 @@
+# Workflow overlay for Spec Kit's bundled "Full SDD Cycle" workflow (id: speckit).
+# It replaces the final `speckit.implement` step with the bridge execute command,
+# so the workflow implements through Superpowers instead of being denied by the
+# bridge guard. Install it once per project:
+#   specify workflow overlay add .specify/extensions/speckit-superpowers-bridge/workflows/speckit-superpowers-bridge-overlay.yml
+id: "speckit-superpowers-bridge"
+extends: "speckit"
+edits:
+  - replace: implement
+    step:
+      id: implement
+      command: speckit.speckit-superpowers-bridge.execute
+      integration: "{{ inputs.integration }}"
+      input:
+        args: "{{ inputs.spec }}"

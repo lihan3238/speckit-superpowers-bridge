@@ -53,15 +53,17 @@ if (Test-Path -LiteralPath $handoffPath) {
 $decision = $null
 $denyReason = $null
 
-# Rule 1: deny speckit.implement when handoff is executing
-if ($Action -eq "speckit.implement" -and $handoffStatus -eq "executing") {
+# Rule 1: deny speckit.implement when the handoff is ready or executing
+if ($Action -eq "speckit.implement" -and ($handoffStatus -eq "ready" -or $handoffStatus -eq "executing")) {
     $decision = "deny"
-    $denyReason = "speckit.implement blocked while superpowers handoff is executing"
+    $denyReason = "speckit.implement blocked while superpowers handoff is $handoffStatus; implement through the speckit-superpowers-bridge skill, or mark the handoff blocked to opt out"
 }
 # Rule 2: deny superpowers writing-plans / brainstorming when active feature has spec.md + plan.md
 elseif (($Action -eq "superpowers:writing-plans" -or $Action -eq "superpowers:brainstorming") -and $handoffFeatureDir) {
-    $specPath = Join-Path $repoRoot (Join-Path $handoffFeatureDir "spec.md")
-    $planPath = Join-Path $repoRoot (Join-Path $handoffFeatureDir "plan.md")
+    # update-handoff keeps out-of-repo feature directories absolute; use them as-is.
+    $featureFull = Resolve-BridgeFeaturePath -RepoRoot $repoRoot -FeatureDirectory $handoffFeatureDir
+    $specPath = Join-Path $featureFull "spec.md"
+    $planPath = Join-Path $featureFull "plan.md"
     if ((Test-Path -LiteralPath $specPath) -and (Test-Path -LiteralPath $planPath)) {
         $decision = "deny"
         $denyReason = "native superpowers planning is forbidden while spec kit owns design artifacts"

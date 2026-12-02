@@ -26,6 +26,7 @@ assert_file ".specify/extensions/speckit-superpowers-bridge/extension.yml"
 assert_file "extension.yml"
 assert_file ".specify/extensions/speckit-superpowers-bridge/verified-versions.json"
 assert_dir ".specify/extensions/speckit-superpowers-bridge/commands"
+assert_file ".specify/extensions/speckit-superpowers-bridge/workflows/speckit-superpowers-bridge-overlay.yml"
 assert_dir ".specify/extensions/speckit-superpowers-bridge/scripts/bash"
 assert_dir ".specify/extensions/speckit-superpowers-bridge/scripts/powershell"
 assert_file "README.md"
@@ -165,6 +166,7 @@ required += [
     "commands/speckit.speckit-superpowers-bridge.execute.md",
     "commands/speckit.speckit-superpowers-bridge.guard.md",
     "commands/speckit.speckit-superpowers-bridge.handoff.md",
+    "workflows/speckit-superpowers-bridge-overlay.yml",
 ]
 required_prefixes = [
     "commands/",

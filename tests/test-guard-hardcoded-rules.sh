@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test for the 5 hardcoded guard rules (FR-007 + research.md R3 + CLAUDE.md):
-#   R1: deny speckit.implement when handoff status == executing
+#   R1: deny speckit.implement when handoff status is ready or executing
+#       (allowed again once the handoff is blocked or complete; issue #21)
 #   R2: deny superpowers:writing-plans when active feature has spec.md + plan.md
 #   R3: deny superpowers:brainstorming when active feature has spec.md + plan.md
 #   R4: deny speckit.constitution when handoff status == executing
@@ -67,6 +68,7 @@ fi
 write_executing_handoff() {
     # Writes a v1-shape handoff pinned to feature 006 (which has spec.md + plan.md).
     local feature_dir="$1"
+    local status="${2:-executing}"
     local ts
     ts="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
     mkdir -p "$(dirname "$HANDOFF_PATH")"
@@ -76,6 +78,7 @@ write_executing_handoff() {
         --arg spec "$feature_dir/spec.md" \
         --arg plan "$feature_dir/plan.md" \
         --arg tasks "$feature_dir/tasks.md" \
+        --arg status "$status" \
         '{
             schema_version: 1,
             updated_at: $ts,
@@ -87,7 +90,7 @@ write_executing_handoff() {
                 tasks: $tasks
             },
             executor: "superpowers",
-            status: "executing",
+            status: $status,
             artifact_owner: "claude"
         }' > "$HANDOFF_PATH"
 }
@@ -132,6 +135,22 @@ case "$RUN_OUTPUT" in
     *"Guard denied"*) ;;
     *) fail "R1: speckit.implement deny output missing 'Guard denied' marker; output: $RUN_OUTPUT" ;;
 esac
+
+# R1 (issue #21): a ready handoff also owns implementation.
+write_executing_handoff "$ACTIVE_FEATURE" ready
+run_guard "speckit.implement"
+[ "$RUN_EXIT" -eq 1 ] || fail "R1: speckit.implement should be denied (exit 1) while ready; got exit $RUN_EXIT"
+case "$RUN_OUTPUT" in
+    *"handoff is ready"*) ;;
+    *) fail "R1: ready deny output missing status reason; output: $RUN_OUTPUT" ;;
+esac
+
+# R1 opt-out: blocked and complete handoffs no longer own implementation.
+for released_status in blocked complete; do
+    write_executing_handoff "$ACTIVE_FEATURE" "$released_status"
+    run_guard "speckit.implement"
+    [ "$RUN_EXIT" -eq 0 ] || fail "R1: speckit.implement should be allowed while $released_status; got exit $RUN_EXIT"
+done
 
 # R2: deny superpowers:writing-plans when active feature has spec.md + plan.md
 write_executing_handoff "$ACTIVE_FEATURE"
