@@ -203,8 +203,8 @@ if (-not (Test-Path -LiteralPath $catalog)) {
     if ($entry.version -ne $Version) {
         Add-Problem $problems "catalog-entry.json: version field is '$($entry.version)', expected '$Version'"
     }
-    if ($entry.provides.commands -ne 3 -or $entry.provides.hooks -ne 5) {
-        Add-Problem $problems "catalog-entry.json: provides counts must be commands=3 and hooks=5"
+    if ($entry.provides.commands -ne 3 -or $entry.provides.hooks -ne 6) {
+        Add-Problem $problems "catalog-entry.json: provides counts must be commands=3 and hooks=6"
     }
     if ($entry.description -and $entry.description.Length -gt 200) {
         Add-Problem $problems "catalog-entry.json: description must stay under 200 characters for the official submission template"
@@ -376,8 +376,8 @@ if (-not (Test-Path -LiteralPath $submissionBody -PathType Leaf)) {
     if ($submissionText -notmatch '(?ms)Number of Commands.*?\b3\b') {
         Add-Problem $problems "extension-submission-body.md: missing command count 3"
     }
-    if ($submissionText -notmatch '(?ms)Number of Hooks.*?\b5\b') {
-        Add-Problem $problems "extension-submission-body.md: missing hook count 5"
+    if ($submissionText -notmatch '(?ms)Number of Hooks.*?\b6\b') {
+        Add-Problem $problems "extension-submission-body.md: missing hook count 6"
     }
     if ($submissionText -notmatch '(?ms)Support Matrix.*Linux bash.*PASS.*Windows PowerShell.*PASS.*Codex.*PASS.*Claude Code.*PASS') {
         Add-Problem $problems "extension-submission-body.md: missing Support Matrix with passing Linux, Windows, Codex, and Claude rows"

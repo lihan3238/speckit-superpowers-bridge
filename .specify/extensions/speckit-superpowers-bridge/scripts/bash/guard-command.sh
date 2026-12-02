@@ -49,13 +49,17 @@ fi
 decision=""
 deny_reason=""
 
-if [ "$ACTION" = "speckit.implement" ] && [ "$handoff_status" = "executing" ]; then
+if [ "$ACTION" = "speckit.implement" ] && { [ "$handoff_status" = "ready" ] || [ "$handoff_status" = "executing" ]; }; then
     decision="deny"
-    deny_reason="speckit.implement blocked while superpowers handoff is executing"
+    deny_reason="speckit.implement blocked while superpowers handoff is $handoff_status; implement through the speckit-superpowers-bridge skill, or mark the handoff blocked to opt out"
 elif { [ "$ACTION" = "superpowers:writing-plans" ] || [ "$ACTION" = "superpowers:brainstorming" ]; } && [ -n "$handoff_feature_dir" ]; then
-    spec_path="$REPO_ROOT/$handoff_feature_dir/spec.md"
-    plan_path="$REPO_ROOT/$handoff_feature_dir/plan.md"
-    if [ -f "$spec_path" ] && [ -f "$plan_path" ]; then
+    # update-handoff keeps out-of-repo feature directories absolute; use them as-is.
+    if [[ "$handoff_feature_dir" = /* ]]; then
+        feature_full="$handoff_feature_dir"
+    else
+        feature_full="$REPO_ROOT/$handoff_feature_dir"
+    fi
+    if [ -f "$feature_full/spec.md" ] && [ -f "$feature_full/plan.md" ]; then
         decision="deny"
         deny_reason="native superpowers planning is forbidden while spec kit owns design artifacts"
     fi

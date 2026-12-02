@@ -8,7 +8,7 @@ Create `.specify/superpowers-handoff.json` so Spec Kit artifacts explicitly hand
 
 ## Behavior
 
-1. Resolve the active feature directory from `.specify/feature.json`.
+1. Resolve the active feature directory from `.specify/feature.json` (its `feature_directory` value) and pass it explicitly to the script.
 2. Verify the feature has `spec.md`, `plan.md`, and `tasks.md`.
 3. Write `.specify/superpowers-handoff.json` with:
    - `feature_directory`
@@ -28,12 +28,17 @@ Create `.specify/superpowers-handoff.json` so Spec Kit artifacts explicitly hand
 Run this from the repository root. Use `.specify/init-options.json.script` to choose the flavor (`ps` => PowerShell, `sh` => bash).
 
 ```powershell
-.\.specify\extensions\speckit-superpowers-bridge\scripts\powershell\update-handoff.ps1 -Status ready
+.\.specify\extensions\speckit-superpowers-bridge\scripts\powershell\update-handoff.ps1 -Status ready -FeatureDirectory <feature_directory from .specify/feature.json> -Actor <codex|claude>
 ```
 
 ```bash
-bash .specify/extensions/speckit-superpowers-bridge/scripts/bash/update-handoff.sh --status ready
+bash .specify/extensions/speckit-superpowers-bridge/scripts/bash/update-handoff.sh --status ready --feature-directory <feature_directory from .specify/feature.json> --actor <codex|claude>
 ```
+
+If the feature directory is omitted, a `ready` write still resolves it from
+`.specify/feature.json` first and falls back to the prior handoff only when
+`feature.json` is missing or has no `feature_directory`. Other statuses keep
+the prior handoff's feature unless one is passed explicitly.
 
 Actor resolution order is:
 

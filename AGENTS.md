@@ -33,8 +33,8 @@ This repo supports two equivalent dev environments. Pick whichever matches your 
 
 | Environment | Required tools | Default script flavor | One-time bootstrap (after clone) |
 |---|---|---|---|
-| Windows PowerShell 5.1+ | `git`, `pwsh`, `gh`, `jq`, `specify` CLI 1.0.12 for repo bootstrap (bridge runtime floor remains `>=0.8.10`) | `ps` | `specify init --here --integration claude --script ps --extension git --extension agent-context --force` |
-| WSL2 Ubuntu bash 5.2+ (incl. checkouts under `/mnt/c/...`) | `git`, `bash`, `gh`, `jq`, `specify` CLI 1.0.12 for repo bootstrap (bridge runtime floor remains `>=0.8.10`; Linux bash verified on 1.0.12) | `sh` | `specify init --here --integration claude --script sh --extension git --extension agent-context --force` |
+| Windows PowerShell 5.1+ | `git`, `pwsh`, `gh`, `jq`, `specify` CLI 1.4.6 for repo bootstrap (bridge runtime floor remains `>=0.8.10`) | `ps` | `specify init --here --integration claude --script ps --extension git --extension agent-context --force` |
+| WSL2 Ubuntu bash 5.2+ (incl. checkouts under `/mnt/c/...`) | `git`, `bash`, `gh`, `jq`, `specify` CLI 1.4.6 for repo bootstrap (bridge runtime floor remains `>=0.8.10`; Linux bash verified on 1.4.6) | `sh` | `specify init --here --integration claude --script sh --extension git --extension agent-context --force` |
 
 **Spec Kit 0.10.0 migration notes**: the git extension is now opt-in —
 `specify init` no longer auto-installs it (and the old `--no-git` flag was
@@ -45,20 +45,20 @@ removed in favor of `--integration <key>`. `init-options.json` renamed
 `branch_numbering` → `feature_numbering` (deprecated-but-honored on read);
 bridge scripts never read this field, so bridge behavior is unaffected.
 
-**Spec Kit 1.0.12 notes**: repository bootstrap now installs both explicitly
-used bundled extensions through repeatable `--extension` flags. The tracked
-`git` source includes branch templates/prefixes, Conventional Commit support,
-renamed branch scripts, and Python script flavor support. The tracked
-`agent-context` source includes multi-file configuration, self-seeding defaults,
-path-containment hardening, nested-plan discovery, and Python script flavor
-support. The bridge itself still ships only `ps` and `sh` flavors and keeps its
-runtime floor at `>=0.8.10`: the 0.11.1 through 1.0.12 changes do not alter the
-handoff schema, guard API, command namespace, or required bridge shell interface.
-Keep using the temporary-copy `--dev` registration path below when validating
-against older 0.9.x/0.10.x installs.
+**Spec Kit 1.4.6 notes**: repository bootstrap installs both explicitly
+used bundled extensions through repeatable `--extension` flags (tracked sources:
+`git` 1.0.9, `agent-context` 1.0.3). `taskstoissues` is no longer a core command;
+it ships in the bundled `github` extension, which this repository does not
+install. Extensions cannot ship workflows, so the bridge ships a workflow
+overlay for the bundled `speckit` workflow instead. A preset that replaces a
+core command's hook section (for example the bundled `lean` preset) also drops
+the bridge guard for that command. The bridge itself still ships only `ps` and
+`sh` flavors and keeps its runtime floor at `>=0.8.10`. Keep using the
+temporary-copy `--dev` registration path below when validating against older
+0.9.x/0.10.x installs.
 
 The bootstrap regenerates `.specify/scripts/<flavor>/` and the vendor-managed
-`.{claude,agents}/skills/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks,taskstoissues,git-commit,git-feature,git-initialize,git-remote,git-validate,agent-context-update}/`
+`.{claude,agents}/skills/speckit-{analyze,checklist,clarify,constitution,converge,implement,plan,specify,tasks,git-commit,git-feature,git-initialize,git-remote,git-validate,agent-context-update}/`
 slash-command skill files — these are **gitignored** as install-time state
 (see `.gitignore` "Spec Kit install-time generated state" block and
 [`specs/009-wsl-dev-env-alignment/spec.md`](specs/009-wsl-dev-env-alignment/spec.md)
@@ -73,7 +73,7 @@ As of Spec Kit v0.9.1, coding-agent context updates live in the bundled
 `agent-context` extension. This source repo tracks `.specify/extensions/agent-context/`
 alongside the bundled `git` extension because `.specify/extensions.yml` references it;
 the per-agent `speckit-agent-context-update` skills remain generated install state
-and are gitignored. The 1.0.12 multi-context configuration updates both the
+and are gitignored. The multi-context configuration updates both the
 canonical `AGENTS.md` marker and the `CLAUDE.md` import marker without making
 either generated integration file project-authoritative.
 
@@ -123,7 +123,7 @@ release ZIP installs in a separate consumer project or `../test_specify_superpow
 - Spec Kit owns design-time artifacts: `.specify/memory/constitution.md`, `specs/<feature>/spec.md`, `specs/<feature>/plan.md`, `specs/<feature>/tasks.md`, checklists, and analysis.
 - Superpowers owns implementation discipline: isolated workspaces, TDD, systematic debugging, task execution, code review, verification, and finishing the development branch.
 - `specs/<feature>/tasks.md` is the only requirements and completion contract. The bridge may create a disposable Superpowers adapter for native heading-based execution, but it must not replace Spec Kit `plan.md` or `tasks.md`. Do not use Superpowers `writing-plans` to replace them once they exist.
-- When `.specify/superpowers-handoff.json` declares `"status": "executing"`, do not run `speckit.implement`; execute the listed `tasks.md` through the bridge SKILL (`/speckit-superpowers-bridge` on Claude Code, `$speckit-superpowers-bridge` on Codex) instead.
+- When `.specify/superpowers-handoff.json` declares `"status": "ready"` or `"executing"`, do not run `speckit.implement`; execute the listed `tasks.md` through the bridge SKILL (`/speckit-superpowers-bridge` on Claude Code, `$speckit-superpowers-bridge` on Codex) instead. Spec Kit's bundled `speckit` workflow reaches the bridge through the overlay at `.specify/extensions/speckit-superpowers-bridge/workflows/speckit-superpowers-bridge-overlay.yml`.
 - If implementation reveals missing or wrong requirements, stop implementation, mark the handoff `blocked`, and return to Spec Kit to update `spec.md`, `plan.md`, or `tasks.md`.
 - When an active Spec Kit feature has `spec.md`, `plan.md`, and `tasks.md`, Superpowers `brainstorming` and `writing-plans` are disabled for that feature unless the user explicitly says to discard or replace the Spec Kit artifacts.
 - Superpowers `subagent-driven-development` and `executing-plans` may run only through `speckit-superpowers-bridge`; the bridge maps Spec Kit `tasks.md` into disposable execution scaffolding when the native skill requires `Task N` headings.
@@ -147,9 +147,9 @@ release ZIP installs in a separate consumer project or `../test_specify_superpow
 
 The bridge guard at `.specify/extensions/speckit-superpowers-bridge/scripts/{powershell,bash}/guard-command.*` enforces 5 hardcoded rules (no matrix lookup):
 
-1. Deny `speckit.implement` when handoff status is `executing`.
-2. Deny `superpowers:writing-plans` or `:brainstorming` when active feature has both `spec.md` and `plan.md`.
-3. Deny `speckit.constitution` when handoff status is `executing`.
+1. Deny `speckit.implement` when handoff status is `ready` or `executing` (mark the handoff `blocked` to implement with core `speckit.implement` instead).
+2. Deny `superpowers:writing-plans` or `:brainstorming` when active feature has both `spec.md` and `plan.md` (absolute feature directories are used as-is).
+3. Deny `speckit.constitution` when handoff status is `executing` (reached through the `before_constitution` hook).
 4. Allow any other `speckit.*` command.
 5. Default allow.
 
@@ -199,7 +199,7 @@ as the body (precedent: v1.0.2 → issue #2848 → upstream PR #2852; v1.0.3 →
 issue #2945). Do not open a direct PR against `extensions/catalog.community.json`;
 upstream maintainers pin the version-specific download URL themselves.
 
-Spec Kit 1.0.12 install notes for sandbox verification: `specify extension add`
+Spec Kit 1.4.6 install notes for sandbox verification: `specify extension add`
 requires the `--from <url>` flag form (a bare URL positional is treated as a
 catalog id), and the install prompts interactively for trust confirmation
 (`echo y |` for automation).

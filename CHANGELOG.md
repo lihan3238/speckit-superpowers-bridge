@@ -8,6 +8,31 @@ This project adheres to [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-02
+
+This release fixes issues #19–#22 and aligns the bridge with Spec Kit 1.4.6 and Superpowers 7.0.2. It adds one registered hook (now 6), changes one guard rule, and keeps the handoff v1 schema, actor semantics, command count (3), stable-alias URL, and the `>=0.8.10` runtime floor.
+
+### Added
+
+- Registered the guard on `before_constitution` (#19). The existing rule that denies `speckit.constitution` while a handoff is `executing` was never reached because no hook ran it.
+- Added `workflows/speckit-superpowers-bridge-overlay.yml`, a Spec Kit workflow overlay that replaces the bundled `speckit` workflow's `speckit.implement` step with the bridge execute command (#21). Install it with `specify workflow overlay add .specify/extensions/speckit-superpowers-bridge/workflows/speckit-superpowers-bridge-overlay.yml`.
+- Added `tests/test-feature-directory-resolution.sh` and PowerShell smoke cases for #19–#22.
+
+### Changed
+
+- The guard now denies `speckit.implement` while the handoff is `ready` as well as `executing` (#21), so a handed-off feature cannot be implemented by core Spec Kit by accident. To implement a feature with core `speckit.implement`, mark its handoff `blocked` first.
+- Superpowers adapter headings now take their number from the Spec Kit task ID (`T017` becomes `### Task 17: T017`). Numbers stay stable when the adapter is regenerated on resume, so Superpowers' `Task <N>: complete` ledger lines keep naming the same tasks. This works with Superpowers 6.4.2 and 7.0.2.
+- The bridge no longer repeats code review and branch finishing after `superpowers:executing-plans`, which already ends with both; it confirms they ran and invokes only a skipped step.
+- Documented that Superpowers 7.0.2 runs its helper scripts from the feature's git working tree, which needs at least one commit.
+- Refreshed tracked Spec Kit sources to 1.4.6 (`git` 1.0.9, `agent-context` 1.0.3, `.specify/.gitignore`); templates and the hook contract are unchanged upstream.
+- Advanced release metadata and verified baselines to v1.4.0, Spec Kit 1.4.6, Superpowers 7.0.2, Codex CLI 0.172.0, and Claude Code 2.1.334.
+
+### Fixed
+
+- A new `ready` handoff resolves its feature from `.specify/feature.json` before falling back to the prior handoff, so `after_tasks` for a new feature no longer points at the previous feature (#20). The handoff command now passes the feature directory explicitly.
+- Both guards use absolute `feature_directory` values as-is, so the planning rule works for features outside the repository and for absolute `--target-feature-directory` values (#22). The PowerShell state summary resolves absolute feature directories the same way.
+- PowerShell `update-handoff` relativizes a path only when it is under the repository root at a directory-separator boundary, so a sibling such as `C:\work\repo-extra` stays absolute (#22).
+
 ## [1.3.0] - 2026-09-26
 
 This release aligns the bridge with Spec Kit 1.0.12 and Superpowers 6.4.2 while preserving the existing handoff protocol.

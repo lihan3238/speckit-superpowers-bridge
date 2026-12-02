@@ -136,6 +136,15 @@ hooks:
     prompt: Execute speckit.git.initialize?
     description: Initialize Git repository before constitution setup
     condition: null
+  - extension: speckit-superpowers-bridge
+    command: speckit.speckit-superpowers-bridge.guard
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.speckit-superpowers-bridge.guard?
+    description: Prevent constitution changes while Superpowers implementation is
+      executing
+    condition: null
   before_specify:
   - extension: git
     command: speckit.git.feature

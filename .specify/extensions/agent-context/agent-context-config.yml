@@ -7,15 +7,11 @@ context_file: ""
 
 # WHAT: List of agent context files relative to the project root (the directory containing .specify/). If you have both `context_file` and `context_files` filled, then this (`context_files`) takes precedence. Absolute paths, backslash separators, and `..` path segments are rejected.
 # REQUIREMENT: OPTIONAL. Use this if your project requires you to keep multiple agent context files in sync.
-# Keep both canonical project context surfaces synchronized. AGENTS.md owns the
-# shared rules; CLAUDE.md remains its one-line import plus the managed marker.
 # EXAMPLE:
 # context_files:
 #   - AGENTS.md
 #   - CLAUDE.md
-context_files:
-  - AGENTS.md
-  - CLAUDE.md
+context_files: []
 
 # WHAT: Markers (delimiters) for the managed Spec Kit section. This extension injects information only between these markers.
 # REQUIREMENT: OPTIONAL. Only change if you wish to have a custom marker name.

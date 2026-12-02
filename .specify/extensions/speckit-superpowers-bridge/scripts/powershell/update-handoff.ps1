@@ -27,10 +27,16 @@ $ErrorActionPreference = "Stop"
 function Convert-ToProjectPath {
     param([string]$RepoRoot, [string]$Path)
     if ([string]::IsNullOrWhiteSpace($Path)) { return $null }
-    $fullPath = [System.IO.Path]::GetFullPath($Path)
-    $rootPath = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-    if ($fullPath.StartsWith($rootPath, [System.StringComparison]::OrdinalIgnoreCase)) {
-        return $fullPath.Substring($rootPath.Length).TrimStart([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar).Replace("\", "/")
+    $separators = [char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+    $fullPath = [System.IO.Path]::GetFullPath($Path).TrimEnd($separators)
+    $rootPath = [System.IO.Path]::GetFullPath($RepoRoot).TrimEnd($separators)
+    $comparison = [System.StringComparison]::OrdinalIgnoreCase
+    if ($fullPath.Equals($rootPath, $comparison)) { return "." }
+    # Relativize only at a directory-separator boundary: C:\work\repo-extra is not inside C:\work\repo.
+    foreach ($separator in $separators) {
+        if ($fullPath.StartsWith($rootPath + $separator, $comparison)) {
+            return $fullPath.Substring($rootPath.Length + 1).Replace("\", "/")
+        }
     }
     return $fullPath.Replace("\", "/")
 }
@@ -109,7 +115,10 @@ if (Test-Path -LiteralPath $existingHandoffPath) {
     }
 }
 
-# Resolve feature_directory: explicit > current handoff > .specify/feature.json
+# Resolve feature_directory: explicit > (ready: .specify/feature.json > current handoff)
+# > (other statuses: current handoff > .specify/feature.json). A new `ready` handoff belongs
+# to the active Spec Kit feature, so feature.json wins over a prior handoff that may still
+# name a finished feature; later transitions keep the handoff's own feature.
 # When -ClearFeatureDirectory is set, capture the prior dir BEFORE clearing so we can still snapshot it.
 $featureJsonPath = Join-Path $specifyDir "feature.json"
 $snapshotSourceDirectory = $null
@@ -118,12 +127,21 @@ if ($ClearFeatureDirectory) {
     $FeatureDirectory = ""
 }
 elseif ([string]::IsNullOrWhiteSpace($FeatureDirectory)) {
-    if ($priorFeatureDirectory) {
+    $activeFeatureDirectory = $null
+    if (Test-Path -LiteralPath $featureJsonPath) {
+        try {
+            $featureState = Get-Content -LiteralPath $featureJsonPath -Raw | ConvertFrom-Json
+            if ($featureState.feature_directory) { $activeFeatureDirectory = [string]$featureState.feature_directory }
+        } catch { $activeFeatureDirectory = $null }
+    }
+    if ($Status -eq "ready" -and $activeFeatureDirectory) {
+        $FeatureDirectory = $activeFeatureDirectory
+    }
+    elseif ($priorFeatureDirectory) {
         $FeatureDirectory = $priorFeatureDirectory
     }
-    elseif (Test-Path -LiteralPath $featureJsonPath) {
-        $featureState = Get-Content -LiteralPath $featureJsonPath -Raw | ConvertFrom-Json
-        if ($featureState.feature_directory) { $FeatureDirectory = [string]$featureState.feature_directory }
+    elseif ($activeFeatureDirectory) {
+        $FeatureDirectory = $activeFeatureDirectory
     }
 }
 

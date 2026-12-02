@@ -12,7 +12,7 @@ Superpowers Implementation Bridge
 
 ### Version
 
-1.3.0
+1.4.0
 
 ### Description
 
@@ -28,7 +28,7 @@ https://github.com/lihan3238/speckit-superpowers-bridge
 
 ### Download URL
 
-https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.3.0/speckit-superpowers-bridge-v1.3.0.zip
+https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
 
 The source repository's marketplace metadata keeps the stable latest-release alias for convenience. The official Spec Kit catalog submission uses this immutable versioned ZIP URL, as required for reproducible catalog installs.
 
@@ -52,12 +52,12 @@ https://github.com/lihan3238/speckit-superpowers-bridge/blob/main/CHANGELOG.md
 
 >=0.8.10
 
-Verified release baseline for v1.3.0:
+Verified release baseline for v1.4.0:
 
-- Spec Kit `1.0.12` for repository bootstrap, Linux bash verification, and the v1.3.0 release sandbox; bridge runtime floor remains `>=0.8.10`.
-- Superpowers `6.4.2`.
-- Codex CLI `0.157.1`.
-- Claude Code `2.1.283`.
+- Spec Kit `1.4.6` for repository bootstrap, Linux bash verification, and the v1.4.0 release sandbox; bridge runtime floor remains `>=0.8.10`.
+- Superpowers `7.0.2`.
+- Codex CLI `0.172.0`.
+- Claude Code `2.1.334`.
 
 ### Required Tools
 
@@ -72,7 +72,7 @@ Verified release baseline for v1.3.0:
 
 ### Number of Hooks
 
-5
+6
 
 ### Tags
 
@@ -99,29 +99,32 @@ bridge, superpowers, cross-agent, tdd, workflow
 - New in v1.3.0: advanced the verified-against-Superpowers baseline to 6.4.2 and documented inline `executing-plans` semantics.
 - New in v1.3.0: added a stable disposable adapter mapping Spec Kit checkbox tasks to the `Task N` headings required by Superpowers 6.4.2, while keeping `tasks.md` as the sole requirements source.
 - New in v1.3.0: updated malformed `.specify/extensions.yml` handling to report parser errors and state that no hooks, including mandatory hooks, were checked.
+- New in v1.4.0: registered the guard on `before_constitution` (6 hooks), so constitution changes are blocked while Superpowers is executing.
+- New in v1.4.0: the guard denies `speckit.implement` while a handoff is `ready` or `executing`, and a workflow overlay routes Spec Kit's bundled `speckit` workflow through the bridge execute command.
+- New in v1.4.0: a new `ready` handoff follows `.specify/feature.json`; both guards handle absolute feature directories; PowerShell path relativization respects directory boundaries.
+- New in v1.4.0: aligned with Spec Kit 1.4.6 and Superpowers 7.0.2; adapter task numbers come from Spec Kit task IDs, so they stay stable when an interrupted run resumes.
 
 ### Support Matrix
 
 | Target | Result | Evidence |
 |---|---|---|
-| Linux bash | PASS | `bash tests/run-all.sh` (9/9) on Spec Kit 1.0.12, source/package validators, and the public-v1.3.0 WSL2 sandbox cycle. |
-| Windows PowerShell 5.1+ | PASS | Native `tests/test-release-powershell.ps1`, readiness validation, and the public-v1.3.0 Windows sibling sandbox cycle (`v1-3-0-windows-20260926T111613Z`). |
+| Linux bash | PASS | `bash tests/run-all.sh` (10/10) on Spec Kit 1.4.6, ShellCheck, source/package validators, and WSL2 sandbox cycles for the Claude and Codex integrations. |
+| Windows PowerShell 5.1+ | PASS | Hosted Windows release gate: native `tests/test-release-powershell.ps1` (including the #20–#22 cases), readiness validation, and release-tooling self-tests. No native Windows sibling sandbox for v1.4.0. |
 | macOS bash | PASS | GitHub-hosted native macOS release gate runs the full bash suite and the Issue #13 portability regression; no local public-artifact sandbox claim. |
-| Codex | PASS | v1.3.0 implementation, source verification, and public-artifact cycle with Codex CLI `0.157.1`. |
-| Claude Code | PASS | Claude Code `2.1.283` integration/skill contract verification recorded in the v1.3.0 feature evidence; the official Claude marketplace currently serves Superpowers `6.4.1`, while the upstream `6.4.2` source audit passes. |
+| Codex | PASS | Codex CLI `0.172.0` live run in the sandbox invoked the generated `$speckit-speckit-superpowers-bridge-guard` skill; Spec Kit 1.4.6 generated all bridge skills for the Codex integration. |
+| Claude Code | PASS | Claude Code `2.1.334` implemented and verified v1.4.0 and, in a live sandbox run, invoked the generated `/speckit-speckit-superpowers-bridge-guard` skill. Superpowers 7.0.2 compatibility rests on a source audit and the adapter contract test. |
 
 ### Release Validation Summary
 
-- `scripts/release/validate-release-readiness.ps1 -Version 1.3.0 -PackageZip dist/speckit-superpowers-bridge-v1.3.0.zip` passes.
+- `scripts/release/validate-release-readiness.ps1 -Version 1.4.0 -PackageZip dist/speckit-superpowers-bridge-v1.4.0.zip` passes in the hosted release workflow.
 - `scripts/release/test-validate-release-readiness.ps1` passes, including negative fixtures for namespace drift, stale marketplace metadata, missing package flavor, missing agent rows, missing platform rows, and missing workflow evidence.
 - `bash tests/run-all.sh` passes.
 - `tests/test-release-powershell.ps1` passes under Windows PowerShell.
 - The macOS-hosted release gate passes the full bash suite and focused handoff portability regression.
-- GitHub release asset API reports both ZIPs at 83,891 bytes with SHA256 `2caba4377f003a6229585f1d559de6dedc1d5654e7f2566dcf9b98462c154525`; hosted workflow [36237907349](https://github.com/lihan3238/speckit-superpowers-bridge/actions/runs/36237907349) passed all platform gates.
 
 ### Lightweight Positioning
 
-v1.3.0 remains the same stable protocol release surface as v1.0.0, not a workflow rewrite. The bridge does not introduce a daemon, service, database, custom DSL, independent state machine, or parallel task runner. It borrows useful ideas from Superspec, SuperB, and Comet at the diagnostic/documentation level (readiness checks, evidence rows, namespace validation, truthful demos), but keeps runtime ownership with upstream Spec Kit and Superpowers — and trusts upstream growth: Superpowers 6.4.2 is adapted through disposable task scaffolding, Spec Kit's native runtime events do not replace core-command lifecycle hooks, and v1.3.0 composes Spec Kit's markdown-driven hook mechanism and adds no parallel runner or planner.
+v1.4.0 remains the same stable protocol release surface as v1.0.0, not a workflow rewrite. The bridge does not introduce a daemon, service, database, custom DSL, independent state machine, or parallel task runner. It borrows useful ideas from Superspec, SuperB, and Comet at the diagnostic/documentation level (readiness checks, evidence rows, namespace validation, truthful demos), but keeps runtime ownership with upstream Spec Kit and Superpowers — and trusts upstream growth: Superpowers 7.0.2 is adapted through disposable task scaffolding, Spec Kit's own workflow overlay mechanism routes the bundled workflow through the bridge, and v1.4.0 composes Spec Kit's markdown-driven hook mechanism and adds no parallel runner or planner.
 
 ### AI-Assistance Disclosure
 
@@ -140,7 +143,7 @@ This extension is developed with AI coding assistants. Claude Code and Codex wer
 - [x] Valid `extension.yml` manifest included.
 - [x] README.md with installation and usage instructions included.
 - [x] LICENSE file included.
-- [x] GitHub release created with version tag: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.3.0
+- [x] GitHub release created with version tag: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.4.0
 - [x] All command files exist and are properly formatted.
 - [x] Extension ID follows naming conventions: lowercase with hyphens.
 
@@ -148,21 +151,20 @@ This extension is developed with AI coding assistants. Claude Code and Codex wer
 
 Tested on:
 
-- Linux bash / WSL2 with Spec Kit `1.0.12` and audited Superpowers `6.4.2`.
-- Native Windows PowerShell 5.1 with the v1.3.0 public release artifact.
-- GitHub-hosted native macOS bash for source/runtime portability coverage.
-- Codex CLI `0.157.1`.
-- Claude Code `2.1.283`.
+- Linux bash / WSL2 with Spec Kit `1.4.6` and audited Superpowers `7.0.2`.
+- Hosted Windows PowerShell 5.1 and macOS bash release gates.
+- Codex CLI `0.172.0`.
+- Claude Code `2.1.334`.
 
 Test scenarios:
 
-1. Audited Spec Kit v1.0.12; refreshed tracked templates and bundled extension sources while preserving project-owned gates and bridge skills.
-2. Audited Superpowers `6.4.2`; confirmed all invoked skill paths and the Task N adapter contract remain present.
-3. Ran the full bash smoke suite (9/9), focused hook contract tests, the macOS/BSD path regression, shell syntax checks, and ShellCheck.
-4. Installed the public v1.3.0 ZIP in fresh WSL2/Linux and native Windows sibling sandboxes; the installed metadata reported 3 commands and 5 hooks.
-5. Ran package and release-readiness validators plus native Windows PowerShell coverage.
-6. Required Linux, Windows, and macOS release jobs to pass before publication.
-7. Drove complete handoff cycles in both sibling sandboxes; focused hook and adapter contract tests covered the markdown-driven hook behavior.
+1. Audited Spec Kit v1.4.6: hook events and the implement hook contract are unchanged; the bridge manifest passes the v1.4.6 validator; refreshed the tracked git (1.0.9) and agent-context (1.0.3) sources.
+2. Audited Superpowers `7.0.2`: all invoked skill names exist; the `Task N` adapter still feeds `task-brief`, now numbered from the Spec Kit task ID.
+3. Ran the full bash smoke suite (10/10), including new regressions for issues #19–#22, ShellCheck, and the macOS/BSD path regression.
+4. Installed the v1.4.0 package in fresh WSL2/Linux sandboxes for the Claude and Codex integrations; the installed metadata reported 3 commands and 6 hooks.
+5. Drove guard, handoff, status, readiness, and next-feature cycles in both sandboxes, including the `before_constitution` guard, the `ready` implement denial and its `blocked` opt-out, and the workflow overlay resolving the bundled workflow's implement step to the bridge.
+6. Ran live Codex and Claude Code sessions that invoked the generated bridge guard skill.
+7. Required Linux, Windows, and macOS release jobs to pass before publication.
 
 ### Example Usage
 
@@ -191,8 +193,8 @@ Claude Code users invoke the same bridge contract as:
     "id": "speckit-superpowers-bridge",
     "description": "Thin orchestrator between Spec Kit (design) and Superpowers (implementation). Cross-agent.",
     "author": "lihan3238",
-    "version": "1.3.0",
-    "download_url": "https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.3.0/speckit-superpowers-bridge-v1.3.0.zip",
+    "version": "1.4.0",
+    "download_url": "https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip",
     "repository": "https://github.com/lihan3238/speckit-superpowers-bridge",
     "homepage": "https://github.com/lihan3238/speckit-superpowers-bridge",
     "documentation": "https://github.com/lihan3238/speckit-superpowers-bridge#readme",
@@ -222,7 +224,7 @@ Claude Code users invoke the same bridge contract as:
     },
     "provides": {
       "commands": 3,
-      "hooks": 5
+      "hooks": 6
     },
     "tags": [
       "bridge",
@@ -235,7 +237,7 @@ Claude Code users invoke the same bridge contract as:
     "downloads": 0,
     "stars": 0,
     "created_at": "2026-05-15T00:00:00Z",
-    "updated_at": "2026-09-26T00:00:00Z"
+    "updated_at": "2026-12-02T00:00:00Z"
   }
 }
 ```

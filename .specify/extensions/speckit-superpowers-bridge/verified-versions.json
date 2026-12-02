@@ -1,53 +1,53 @@
 {
-  "verified_at": "2026-09-26T10:51:04Z",
-  "spec_kit_version": "1.0.12",
-  "superpowers_version": "6.4.2",
-  "codex_cli_version": "0.157.1",
-  "claude_code_version": "2.1.283",
-  "bridge_version": "1.3.0",
+  "verified_at": "2026-12-02T02:23:35Z",
+  "spec_kit_version": "1.4.6",
+  "superpowers_version": "7.0.2",
+  "codex_cli_version": "0.172.0",
+  "claude_code_version": "2.1.334",
+  "bridge_version": "1.4.0",
   "platforms": [
     {
       "name": "Linux bash",
       "script_flavor": "sh",
       "status": "passed",
-      "spec_kit_version": "1.0.12",
-      "evidence": "specs/019-update-latest-upstreams/verification.md",
-      "notes": "Fresh 2026-09-26 source evidence covers the 9-test bash suite, focused macOS-style path regression, handoff/status regressions, hook instruction contract, and ShellCheck. The public v1.3.0 ZIP sandbox row is recorded in the feature verification file after publication."
+      "spec_kit_version": "1.4.6",
+      "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
+      "notes": "The 10-test bash suite (including the #19-#22 regressions), ShellCheck with no new findings, and pre-release WSL2 sandbox cycles for the Claude and Codex integrations on Spec Kit 1.4.6 pass. The public v1.4.0 ZIP sandbox row is recorded in the feature verification file after publication."
     },
     {
       "name": "Windows PowerShell",
       "script_flavor": "ps",
       "status": "passed",
-      "spec_kit_version": "1.0.12",
-      "evidence": "specs/019-update-latest-upstreams/verification.md",
-      "notes": "Fresh Windows sibling sandbox `v1-3-0-windows-20260926T111613Z` passed the public ZIP cycle; hosted release gate and readiness self-tests also pass."
+      "spec_kit_version": "1.4.6",
+      "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
+      "notes": "The hosted Windows release gate runs the native PowerShell smoke, including the #20-#22 cases, plus readiness self-tests; a release is published only after it passes. No native Windows sibling sandbox was run for v1.4.0."
     },
     {
       "name": "macOS bash",
       "script_flavor": "sh",
       "status": "passed",
-      "spec_kit_version": "1.0.12",
-      "evidence": "specs/019-update-latest-upstreams/verification.md",
-      "notes": "The macOS-hosted release job passed the full Bash suite and BSD-style realpath regression. No local native macOS public-artifact sandbox claim is made."
+      "spec_kit_version": "1.4.6",
+      "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
+      "notes": "The macOS-hosted release job runs the full bash suite and the BSD-style realpath regression; a release is published only after it passes. No local native macOS sandbox claim is made."
     }
   ],
   "agents": [
     {
       "name": "Codex",
-      "version": "0.157.1",
+      "version": "0.172.0",
       "status": "passed",
       "platform": "Linux bash / WSL2",
-      "evidence": "specs/019-update-latest-upstreams/verification.md",
-      "notes": "Codex performed the v1.3.0 source implementation and fresh contract/runtime verification against Spec Kit 1.0.12 and the audited Superpowers 6.4.2 skill surface."
+      "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
+      "notes": "Spec Kit 1.4.6 generated the bridge skills for the Codex integration, and a live Codex run in the sandbox invoked $speckit-speckit-superpowers-bridge-guard, which denied speckit.implement for a ready handoff and logged actor codex. No live Superpowers execution was run."
     },
     {
       "name": "Claude Code",
-      "version": "2.1.283",
-      "status": "integration-verified",
+      "version": "2.1.334",
+      "status": "passed",
       "platform": "Linux bash / WSL2",
-      "evidence": "specs/019-update-latest-upstreams/verification.md",
-      "notes": "The installed Claude integration is current for the recorded local baseline, Spec Kit reports no managed-file drift, and the project-owned Claude/Codex bridge skill parity contract passes. Any bounded live-agent result is recorded separately in the feature verification file."
+      "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
+      "notes": "Claude Code implemented and verified v1.4.0, and a live Claude Code run in the sandbox invoked /speckit-speckit-superpowers-bridge-guard, which denied speckit.implement for a ready handoff and logged actor claude. No live Superpowers execution was run."
     }
   ],
-  "notes": "v1.3.0 aligns the tracked Spec Kit baseline to 1.0.12 and the audited Superpowers baseline to 6.4.2. It reports malformed extension registries per the current Spec Kit hook contract and adapts checkbox-based Spec Kit tasks to the Task N headings required by Superpowers 6.4.2 using disposable execution scaffolding. The v1.3.0 public ZIP passed Linux, Windows, and macOS release gates; the WSL2 sibling sandbox completed a full handoff cycle. The bridge preserves three commands, five hooks, handoff v1, guard rules, actor semantics, the stable-alias URL, and the >=0.8.10 runtime floor."
+  "notes": "v1.4.0 fixes issues #19-#22 and aligns the tracked Spec Kit baseline to 1.4.6 and the audited Superpowers baseline to 7.0.2. It registers the guard on before_constitution (6 hooks), denies speckit.implement while a handoff is ready or executing, ships a workflow overlay for the bundled speckit workflow, resolves new ready handoffs from feature.json, handles absolute feature directories in both guards, and numbers adapter tasks from Spec Kit task IDs. Superpowers 7.0.2 compatibility rests on a source audit and the adapter contract test. The handoff v1 schema, actor semantics, three commands, stable-alias URL, and >=0.8.10 runtime floor are unchanged."
 }

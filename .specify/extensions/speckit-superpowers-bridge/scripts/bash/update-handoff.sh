@@ -160,10 +160,16 @@ if [ "$CLEAR_FEATURE_DIRECTORY" = true ]; then
     snapshot_source_directory="$prior_feature_directory"
     FEATURE_DIRECTORY=""
 elif [ -z "${FEATURE_DIRECTORY//[[:space:]]/}" ]; then
-    if [ -n "$prior_feature_directory" ]; then
+    # A new `ready` handoff belongs to the active Spec Kit feature, so
+    # .specify/feature.json wins over a prior handoff that may still name a
+    # finished feature. Later transitions keep the handoff's own feature.
+    active_feature_directory="$(json_field "$SPECIFY_DIR/feature.json" '.feature_directory')"
+    if [ "$STATUS" = "ready" ] && [ -n "$active_feature_directory" ]; then
+        FEATURE_DIRECTORY="$active_feature_directory"
+    elif [ -n "$prior_feature_directory" ]; then
         FEATURE_DIRECTORY="$prior_feature_directory"
-    elif [ -f "$SPECIFY_DIR/feature.json" ]; then
-        FEATURE_DIRECTORY="$(jq -r '.feature_directory // empty' "$SPECIFY_DIR/feature.json")"
+    else
+        FEATURE_DIRECTORY="$active_feature_directory"
     fi
 fi
 

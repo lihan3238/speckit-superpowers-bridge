@@ -52,6 +52,7 @@ mkdir -p "$stage_root/scripts" "$dist_dir"
 cp "$bridge_dir/extension.yml" "$stage_root/"
 [ -f "$bridge_dir/verified-versions.json" ] && cp "$bridge_dir/verified-versions.json" "$stage_root/"
 cp -R "$bridge_dir/commands" "$stage_root/"
+cp -R "$bridge_dir/workflows" "$stage_root/"
 cp -R "$bridge_dir/scripts/powershell" "$stage_root/scripts/"
 cp -R "$bridge_dir/scripts/bash" "$stage_root/scripts/"
 

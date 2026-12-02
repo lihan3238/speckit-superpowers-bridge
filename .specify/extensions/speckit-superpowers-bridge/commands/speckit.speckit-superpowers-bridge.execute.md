@@ -10,7 +10,7 @@ Execute the active Spec Kit feature through Superpowers without running `speckit
 
 1. Read `.specify/superpowers-handoff.json`; if it is missing or stale, create a ready handoff with the platform-selected `update-handoff` script.
 2. Read `.specify/memory/constitution.md`, `spec.md`, `plan.md`, and `tasks.md` before touching implementation files.
-3. Run the bridge guard for `superpowers.executing-plans`.
+3. Run the bridge guard for `superpowers:executing-plans`.
 4. Derive a disposable Superpowers adapter outside `.superpowers/sdd/` from the canonical `tasks.md` and execute that adapter with Superpowers implementation discipline: TDD, systematic debugging, review, verification, and branch finishing.
 5. Keep task checkboxes and handoff state current. If the Spec Kit contract is wrong or incomplete, stop and set handoff status to `blocked`.
 
@@ -122,22 +122,35 @@ only after surfacing the extension, command, description, prompt, and
 agent-native invocation and receiving user confirmation. Declining one does not
 fail implementation.
 
-## Superpowers 6.4.2 adapter contract
+## Superpowers 7.0.2 adapter contract
 
 Spec Kit `tasks.md` remains the only requirements and completion contract.
-Because Superpowers 6.4.2's `task-brief` extractor requires headings that
-match `### Task N`, create a deterministic disposable adapter outside the
+Because Superpowers 7.0.2's `task-brief` extractor requires an English `Task`
+heading followed by an ID that contains a digit (for example `### Task N`),
+create a deterministic disposable adapter outside the
 native `.superpowers/sdd/` workspace (for example, under the OS temporary
 directory using a stable repository/feature-derived name reused on resume). Include pointers to
 the active `spec.md`, `plan.md`, constitution, and global constraints. For
 each unchecked non-deferred `- [ ] T###` line, emit one `### Task N: T###`
-heading followed by the exact canonical checkbox line and its file paths.
+heading, where `N` is the number in the task ID (`T017` becomes
+`### Task 17: T017`), followed by the exact canonical checkbox line and its
+file paths. Numbering from the task ID keeps headings stable when the adapter
+is regenerated on resume, so the Superpowers ledger's `Task <N>: complete`
+lines keep naming the same Spec Kit tasks.
 Do not include already checked or deferred tasks. Invoke
-`superpowers:executing-plans` with the adapter, and after each native task
+`superpowers:executing-plans` with the adapter from inside the feature's git
+working tree (Superpowers runs its helper scripts there, and the repository
+needs at least one commit), and after each native task
 passes, mark the corresponding canonical checkbox in `tasks.md`. Verify all
 IDs map exactly and no non-deferred canonical tasks remain unchecked before
 completion. Remove the adapter with cleanup on success or failure; the native
 `.superpowers/sdd/` workspace remains Superpowers-owned scratch.
+
+`executing-plans` ends with its own whole-branch review and
+`superpowers:finishing-a-development-branch`. Confirm both ran; invoke
+`superpowers:requesting-code-review` or
+`superpowers:finishing-a-development-branch` afterwards only for a step it
+skipped, never a second time.
 
 Malformed `.specify/extensions.yml` must be reported with the parser error and
 with an explicit statement that no hooks, including mandatory hooks, were
@@ -150,10 +163,10 @@ Use Superpowers execution skills only against the disposable adapter derived fro
 - `superpowers:test-driven-development` before each code-modifying task.
 - `superpowers:systematic-debugging` before fixing any failure or unexpected behavior.
 - `superpowers:verification-before-completion` before marking a phase complete.
-- `superpowers:requesting-code-review` before final completion.
-- `superpowers:finishing-a-development-branch` before handing off merge, PR, or branch cleanup decisions.
+- `superpowers:requesting-code-review` before final completion (normally run by `executing-plans` as its whole-branch review).
+- `superpowers:finishing-a-development-branch` before handing off merge, PR, or branch cleanup decisions (normally run by `executing-plans` as its last step).
 
-Before each required Superpowers skill invocation, the agent simply calls the skill — no extra logging or resume-context plumbing is needed. The bridge's only state is `superpowers-handoff.json`, updated at lifecycle boundaries (start / block / complete) via `update-handoff.ps1` or `update-handoff.sh`. See the bridge `SKILL.md` (linked above) for the authoritative 8-step orchestration sequence.
+Before each required Superpowers skill invocation, the agent simply calls the skill — no extra logging or resume-context plumbing is needed. The bridge's only state is `superpowers-handoff.json`, updated at lifecycle boundaries (start / block / complete) via `update-handoff.ps1` or `update-handoff.sh`. See the bridge `SKILL.md` (linked above) for the authoritative orchestration sequence.
 
 For delegated implementation prompts, include:
 
