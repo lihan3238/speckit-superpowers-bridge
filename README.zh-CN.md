@@ -257,6 +257,12 @@ specify extension add --dev (Join-Path $tmp.FullName "speckit-superpowers-bridge
 specify extension add speckit-superpowers-bridge --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
 ```
 
+**升级已有安装**：`specify extension update` 会跳过 community（社区目录）来源的扩展，`add` 也会拒绝已安装的扩展，所以要用 `--force` 覆盖安装。`.specify/` 下的 handoff 与事件日志会保留，新的 hook 注册随之生效（v1.4.0 新增 `before_constitution`）：
+
+```powershell
+specify extension add speckit-superpowers-bridge --force --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
+```
+
 </details>
 
 <details>

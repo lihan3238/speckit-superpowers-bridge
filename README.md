@@ -258,6 +258,12 @@ release-verification sandbox `../test_specify_superpower`.
 specify extension add speckit-superpowers-bridge --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
 ```
 
+**Upgrading an existing install**: `specify extension update` skips community extensions, and `add` refuses an extension that is already installed, so reinstall over it with `--force`. The handoff and event log under `.specify/` are kept, and new hook registrations take effect (v1.4.0 adds `before_constitution`):
+
+```powershell
+specify extension add speckit-superpowers-bridge --force --from https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip
+```
+
 </details>
 
 <details>

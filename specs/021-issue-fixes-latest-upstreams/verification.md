@@ -31,7 +31,33 @@ The first candidate package was rebuilt after review found that the PowerShell g
 
 ## Published artifact verification
 
-Recorded after the `v1.4.0` tag is published.
+| Platform | Spec Kit | Artifact | Status | Evidence |
+|---|---:|---|---|---|
+| WSL2 Linux bash | 1.4.6 | v1.4.0 public ZIP | PASS | Fresh sibling sandboxes `../test_specify_superpower/v1-4-0-linux-claude-20261202T030215Z` and `v1-4-0-linux-codex-20261202T030215Z` (logs alongside): `--from` install of the versioned URL, 3 commands / 6 hooks, 24 PASS checks each, `Agents: ready` |
+| Windows PowerShell 5.1 | 1.4.6 | v1.4.0 public ZIP | PASS | `%TEMP%\test_specify_superpower\v1-4-0-windows-release-20261202T030229Z` (log: `../test_specify_superpower/v1-4-0-windows-20261202T030215Z.log`): `--script ps` project, native Windows PowerShell 5.1 cycle, overlay resolution; plus GitHub Actions Windows gate job `143181111923` |
+| macOS bash | n/a | v1.4.0 tag | PASS | GitHub Actions macOS gate job `143181111117`: full bash suite and portability regression; no local native macOS sandbox claim |
+| Upgrade from v1.3.0 | 1.4.6 | v1.3.0 → v1.4.0 public ZIPs | PASS | `../test_specify_superpower/v1-4-0-upgrade-from-1-3-0-20261202T030915Z`: plain `add --from` refuses an installed extension and `extension update` skips community sources; `specify extension add speckit-superpowers-bridge --force --from <v1.4.0 URL>` registers all 6 hooks including `before_constitution`, keeps the `ready` handoff, installs the overlay file, and the guard denies `speckit.implement` |
+| Live Codex CLI `0.173.0` | 1.4.6 | v1.4.0 public ZIP | PASS (tool call) | In the public Codex sandbox, `codex exec` invoked `$speckit-speckit-superpowers-bridge-guard` and ran the guard: exit 1 with the `ready` deny reason, event logged with actor `codex`. The session then stalled reconnecting to the model API before writing its final reply and hit the 300 s timeout |
+
+## Release artifact
+
+- Tag: [`v1.4.0`](https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.4.0) at commit `2f0b3809660946ccbc845ee1709201c708f01db4` (PR #23, rebase-merged)
+- Workflow: [`46799236300`](https://github.com/lihan3238/speckit-superpowers-bridge/actions/runs/46799236300): Linux `143181114710`, Windows `143181111923`, macOS `143181111117`, and publish `143181448647` jobs PASS
+- Versioned URL: `https://github.com/lihan3238/speckit-superpowers-bridge/releases/download/v1.4.0/speckit-superpowers-bridge-v1.4.0.zip`
+- Stable-alias URL: `https://github.com/lihan3238/speckit-superpowers-bridge/releases/latest/download/speckit-superpowers-bridge.zip`
+- Both assets: 87,922 bytes; SHA256 `a0d31fd8aca13d6eb476567780e372c57091053607838dbd82782e70a5092420`, identical to the local deterministic candidate build tested in the pre-release sandboxes
+
+## Issues and upstream submission
+
+- Issues #19–#22 were closed by PR #23 and each received a comment describing the fix and the `--force` upgrade path.
+- Upstream catalog update: [github/spec-kit#5664](https://github.com/github/spec-kit/issues/5664), filed from `marketplace/extension-submission-body.md` with the pinned v1.4.0 URL and `sha256`.
+
+## Final compatibility review
+
+- Spec Kit CLI `1.4.6`; tracked `git` 1.0.9 and `agent-context` 1.0.3 sources.
+- Superpowers `7.0.2`; all bridge-invoked skill identifiers exist; the ID-numbered `Task N` adapter is covered by `tests/test-superpowers-adapter-contract.sh`. No Superpowers plugin is installed locally, so no live Superpowers execution was run.
+- Codex CLI auto-updated from `0.172.0` to `0.173.0` during verification; both versions invoked the generated guard skill.
+- Preserved invariants: 3 commands, handoff v1, actor semantics, stable-alias URL, and the `>=0.8.10` runtime floor. Changed on purpose: 6 registered hooks and the `ready` implement denial.
 
 ## Known Blockers and Deferrals
 

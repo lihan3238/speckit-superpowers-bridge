@@ -12,7 +12,7 @@
       "status": "passed",
       "spec_kit_version": "1.4.6",
       "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
-      "notes": "The 10-test bash suite (including the #19-#22 regressions), ShellCheck with no new findings, and pre-release WSL2 sandbox cycles for the Claude and Codex integrations on Spec Kit 1.4.6 pass. The public v1.4.0 ZIP sandbox row is recorded in the feature verification file after publication."
+      "notes": "The 10-test bash suite (including the #19-#22 regressions), ShellCheck with no new findings, and public-v1.4.0 WSL2 sibling sandbox cycles for the Claude and Codex integrations on Spec Kit 1.4.6 pass, as does an upgrade from v1.3.0 with `specify extension add --force`."
     },
     {
       "name": "Windows PowerShell",
@@ -20,7 +20,7 @@
       "status": "passed",
       "spec_kit_version": "1.4.6",
       "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
-      "notes": "Native Windows PowerShell 5.1 runs of tests/test-release-powershell.ps1 (including the #20-#22 cases), the v1.4.0 readiness validator, and its self-tests pass, and the hosted Windows release gate runs the same checks before publication."
+      "notes": "Native Windows PowerShell 5.1 runs of tests/test-release-powershell.ps1 (including the #20-#22 cases), the v1.4.0 readiness validator, its self-tests, and a public-v1.4.0 --script ps sandbox cycle pass, as does the hosted Windows release gate."
     },
     {
       "name": "macOS bash",
@@ -38,7 +38,7 @@
       "status": "passed",
       "platform": "Linux bash / WSL2",
       "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
-      "notes": "Spec Kit 1.4.6 generated the bridge skills for the Codex integration, and a live Codex run in the sandbox invoked $speckit-speckit-superpowers-bridge-guard, which denied speckit.implement for a ready handoff and logged actor codex. No live Superpowers execution was run."
+      "notes": "Spec Kit 1.4.6 generated the bridge skills for the Codex integration. Live Codex runs (0.172.0 on the pre-release package, 0.173.0 on the published ZIP) invoked $speckit-speckit-superpowers-bridge-guard, which denied speckit.implement for a ready handoff and logged actor codex. No live Superpowers execution was run."
     },
     {
       "name": "Claude Code",
