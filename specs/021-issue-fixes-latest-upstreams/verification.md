@@ -15,17 +15,19 @@ A PASS requires a command result, hosted run, or public artifact check.
 | Issue regressions fail before the fix | PASS | `tests/test-feature-directory-resolution.sh` fails on the v1.3.0 `update-handoff.sh` (#20), `guard-command.sh` (#22), and manifest (#19); `tests/test-guard-hardcoded-rules.sh` fails on the v1.3.0 guard for the `ready` case (#21) |
 | Full Bash suite | PASS | `bash tests/run-all.sh` → `All 10 bash smoke tests passed.` |
 | ShellCheck | PASS | No new findings compared with the v1.3.0 tree (remaining findings are pre-existing info/warning items) |
-| Release readiness (emulated) | PASS | Python replica of the `validate-release-readiness.ps1` checks for v1.4.0 reports no problems; PowerShell is not available in this WSL session |
-| PowerShell changes | Pending hosted gate | `pwsh` could not be installed in this session; `tests/test-release-powershell.ps1` and the validator run in the tag-triggered Windows and Linux jobs |
+| Native Windows PowerShell gate | PASS | Windows PowerShell `5.1.26100` (called through WSL interop on a `git archive` export under `%TEMP%`): `tests/test-release-powershell.ps1` → `release-powershell-tests-ok` including the #20–#22 cases; `validate-release-readiness.ps1 -Version 1.4.0` with and without `-PackageZip` → `Release readiness OK for version 1.4.0.`; `test-validate-release-readiness.ps1` → `validate-release-readiness-tests-ok`. `PSModulePath` was reset to the Windows PowerShell defaults because this machine lists PowerShell 7 module folders first, which breaks 5.1 module autoload |
 
 ## Pre-release sandbox (local v1.4.0 package)
 
+The first candidate package was rebuilt after review found that the PowerShell guard ignored `-TargetFeatureDirectory` and that rule 1 denied `speckit.implement` for an archived handoff. Both are fixed with regressions in `tests/test-guard-hardcoded-rules.sh` and `tests/test-release-powershell.ps1`. The new PowerShell smoke fails on the first candidate's guard and on the v1.3.0 guard. The rows below use the final candidate unless they say otherwise.
+
 | Sandbox | Integration | Result | Evidence |
 |---|---|---|---|
-| `../test_specify_superpower/v1-4-0-prerelease-claude-20261202T022152Z` | Claude Code | PASS | Spec Kit 1.4.6 init; `--dev` install of the extracted ZIP; 3 commands / 6 hooks; 20 PASS checks covering #19–#22, the `blocked` opt-out, readiness, and the overlay resolving `implement: project:speckit-superpowers-bridge` |
-| `../test_specify_superpower/v1-4-0-prerelease-codex-20261202T022152Z` | Codex | PASS | Same cycle with the Codex integration; bridge skills generated under `.agents/skills/` |
-| Live Codex CLI `0.172.0` | Codex | PASS | `codex exec` invoked `$speckit-speckit-superpowers-bridge-guard`; exit 1 with the `ready` deny reason; event logged with actor `codex` |
-| Live Claude Code `2.1.334` | Claude Code | PASS | `claude -p` invoked `/speckit-speckit-superpowers-bridge-guard`; exit 1 with the `ready` deny reason; event logged with actor `claude` |
+| `../test_specify_superpower/v1-4-0-prerelease-claude-20261202T023745Z` | Claude Code, `sh` | PASS | Spec Kit 1.4.6 init; `--dev` install of the extracted ZIP; 3 commands / 6 hooks; 24 PASS checks covering #19–#22 (explicit targets checked after archive), the archived and `blocked` implement allowances, readiness (`Agents: ready`), and the overlay resolving `implement: project:speckit-superpowers-bridge` |
+| `../test_specify_superpower/v1-4-0-prerelease-codex-20261202T023745Z` | Codex, `sh` | PASS | Same cycle with the Codex integration; bridge skills generated under `.agents/skills/` |
+| `%TEMP%\test_specify_superpower\v1-4-0-windows-prerelease-20261202T023749Z` (log: `../test_specify_superpower/v1-4-0-prerelease-windows-20261202T023745Z.log`) | Claude Code, `ps` | PASS | Spec Kit 1.4.6 (WSL CLI) init on a native C: path; 3 commands / 6 hooks; native Windows PowerShell 5.1 drove the same cycle (`Script flavor: ps`), including relative and absolute `-TargetFeatureDirectory` after archive |
+| Live Claude Code `2.1.334` | Claude Code | PASS | In the final-candidate Claude sandbox, `claude -p` invoked `/speckit-speckit-superpowers-bridge-guard`; exit 1 with the `ready` deny reason; event logged with actor `claude` |
+| Live Codex CLI `0.172.0` | Codex | PASS (first candidate) | In `../test_specify_superpower/v1-4-0-prerelease-codex-20261202T022152Z`, `codex exec` invoked `$speckit-speckit-superpowers-bridge-guard`; exit 1 with the `ready` deny reason; event logged with actor `codex`. The review fixes do not change this path: the handoff names a feature. A rerun on the final candidate with Codex `0.173.0` (auto-updated during the session) stalled at `Reconnecting... 2/5` before any tool call |
 
 ## Published artifact verification
 
@@ -33,6 +35,5 @@ Recorded after the `v1.4.0` tag is published.
 
 ## Known Blockers and Deferrals
 
-- No native Windows sibling sandbox was run; Windows evidence is the hosted release gate.
 - No live Superpowers execution was run; Superpowers 7.0.2 compatibility rests on the source audit and `tests/test-superpowers-adapter-contract.sh`.
 - `speckit.converge`, `bug.fix`, and preset-replaced command templates are not guarded (spec Out of Scope).

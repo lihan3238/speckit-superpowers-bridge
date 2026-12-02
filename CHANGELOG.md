@@ -20,7 +20,7 @@ This release fixes issues #19–#22 and aligns the bridge with Spec Kit 1.4.6 an
 
 ### Changed
 
-- The guard now denies `speckit.implement` while the handoff is `ready` as well as `executing` (#21), so a handed-off feature cannot be implemented by core Spec Kit by accident. To implement a feature with core `speckit.implement`, mark its handoff `blocked` first.
+- The guard now denies `speckit.implement` while the handoff is `ready` as well as `executing` (#21), so a handed-off feature cannot be implemented by core Spec Kit by accident. An archived handoff, which names no feature, does not block it. To implement a feature with core `speckit.implement`, mark its handoff `blocked` first.
 - Superpowers adapter headings now take their number from the Spec Kit task ID (`T017` becomes `### Task 17: T017`). Numbers stay stable when the adapter is regenerated on resume, so Superpowers' `Task <N>: complete` ledger lines keep naming the same tasks. This works with Superpowers 6.4.2 and 7.0.2.
 - The bridge no longer repeats code review and branch finishing after `superpowers:executing-plans`, which already ends with both; it confirms they ran and invokes only a skipped step.
 - Documented that Superpowers 7.0.2 runs its helper scripts from the feature's git working tree, which needs at least one commit.
@@ -30,8 +30,9 @@ This release fixes issues #19–#22 and aligns the bridge with Spec Kit 1.4.6 an
 ### Fixed
 
 - A new `ready` handoff resolves its feature from `.specify/feature.json` before falling back to the prior handoff, so `after_tasks` for a new feature no longer points at the previous feature (#20). The handoff command now passes the feature directory explicitly.
-- Both guards use absolute `feature_directory` values as-is, so the planning rule works for features outside the repository and for absolute `--target-feature-directory` values (#22). The PowerShell state summary resolves absolute feature directories the same way.
+- Both guards use absolute `feature_directory` values as-is, so the planning rule works for features outside the repository and for absolute `--target-feature-directory` values (#22). The PowerShell guard now applies `-TargetFeatureDirectory` at all; it previously ignored it. The PowerShell state summary resolves absolute feature directories the same way.
 - PowerShell `update-handoff` relativizes a path only when it is under the repository root at a directory-separator boundary, so a sibling such as `C:\work\repo-extra` stays absolute (#22).
+- The handoff command now documents what the scripts do: a `ready` write keeps `ready` when artifacts are missing (the move to `executing` writes `blocked`), and `executor` is `speckit` while `ready`.
 
 ## [1.3.0] - 2026-09-26
 
@@ -737,7 +738,8 @@ Hooks in `.specify/extensions.yml`:
 - AGENTS.md as the master cross-agent protocol; CLAUDE.md as the Claude-specific supplement.
 - Constitution (`.specify/memory/constitution.md`) ratifying 5 principles: lightweight & repo-local, design/implementation separation, agent-neutral protocol, smooth bidirectional handoff, vendor-managed boundaries.
 
-[Unreleased]: https://github.com/lihan3238/speckit-superpowers-bridge/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/lihan3238/speckit-superpowers-bridge/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.4.0
 [1.3.0]: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.3.0
 [1.2.0]: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v1.2.0
 [0.5.0]: https://github.com/lihan3238/speckit-superpowers-bridge/releases/tag/v0.5.0

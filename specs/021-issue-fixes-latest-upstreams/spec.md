@@ -49,10 +49,10 @@ As a maintainer, I want the bridge audited against Spec Kit 1.4.6 and Superpower
 ### Functional Requirements
 
 - **FR-001**: The manifest MUST register `speckit.speckit-superpowers-bridge.guard` on `before_constitution`; the root and nested manifests stay byte-identical.
-- **FR-002**: Both guard flavors MUST deny `speckit.implement` while the handoff status is `ready` or `executing`, and allow it for `blocked`, `complete`, or no handoff.
+- **FR-002**: Both guard flavors MUST deny `speckit.implement` while the handoff status is `ready` or `executing` for a feature, and allow it for `blocked`, `complete`, archived (no feature directory), or no handoff.
 - **FR-003**: The extension MUST ship a Spec Kit workflow overlay that replaces the bundled `speckit` workflow's `implement` step with the bridge execute command, and the README MUST document how to add it.
 - **FR-004**: Without an explicit feature directory, a `ready` write MUST resolve the feature from `.specify/feature.json` before the prior handoff; other statuses keep the prior handoff's feature. The handoff command MUST pass the feature directory explicitly.
-- **FR-005**: Both guard flavors and the PowerShell state summary MUST use absolute feature directories as-is.
+- **FR-005**: Both guard flavors MUST apply the planning rule to an explicit target feature directory when one is passed, and both guards and the PowerShell state summary MUST use absolute feature directories as-is.
 - **FR-006**: PowerShell `Convert-ToProjectPath` MUST relativize only paths equal to the repository root or under it at a directory-separator boundary.
 - **FR-007**: The Superpowers adapter MUST number `### Task N: T###` headings from the Spec Kit task ID, and the bridge MUST NOT repeat review or branch finishing that `executing-plans` already ran.
 - **FR-008**: Tracked Spec Kit sources and all release metadata MUST be refreshed to Spec Kit 1.4.6, Superpowers 7.0.2, and bridge v1.4.0, with the hook count updated to 6.

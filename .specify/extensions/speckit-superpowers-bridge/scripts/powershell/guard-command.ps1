@@ -48,20 +48,25 @@ if (Test-Path -LiteralPath $handoffPath) {
     if ($h.feature_directory) { $handoffFeatureDir = [string]$h.feature_directory }
 }
 
+# Rule 2 checks the explicit target when given; rule 1 uses the handoff's own feature.
+$checkedFeatureDir = $handoffFeatureDir
+if (-not [string]::IsNullOrWhiteSpace($TargetFeatureDirectory)) { $checkedFeatureDir = $TargetFeatureDirectory }
+
 # --- 5 hardcoded rules (research.md R3) ---
 
 $decision = $null
 $denyReason = $null
 
-# Rule 1: deny speckit.implement when the handoff is ready or executing
-if ($Action -eq "speckit.implement" -and ($handoffStatus -eq "ready" -or $handoffStatus -eq "executing")) {
+# Rule 1: deny speckit.implement when the handoff is ready or executing.
+# An archived handoff is ready with no feature directory; it does not own implementation.
+if ($Action -eq "speckit.implement" -and $handoffFeatureDir -and ($handoffStatus -eq "ready" -or $handoffStatus -eq "executing")) {
     $decision = "deny"
     $denyReason = "speckit.implement blocked while superpowers handoff is $handoffStatus; implement through the speckit-superpowers-bridge skill, or mark the handoff blocked to opt out"
 }
 # Rule 2: deny superpowers writing-plans / brainstorming when active feature has spec.md + plan.md
-elseif (($Action -eq "superpowers:writing-plans" -or $Action -eq "superpowers:brainstorming") -and $handoffFeatureDir) {
+elseif (($Action -eq "superpowers:writing-plans" -or $Action -eq "superpowers:brainstorming") -and $checkedFeatureDir) {
     # update-handoff keeps out-of-repo feature directories absolute; use them as-is.
-    $featureFull = Resolve-BridgeFeaturePath -RepoRoot $repoRoot -FeatureDirectory $handoffFeatureDir
+    $featureFull = Resolve-BridgeFeaturePath -RepoRoot $repoRoot -FeatureDirectory $checkedFeatureDir
     $specPath = Join-Path $featureFull "spec.md"
     $planPath = Join-Path $featureFull "plan.md"
     if ((Test-Path -LiteralPath $specPath) -and (Test-Path -LiteralPath $planPath)) {
@@ -83,7 +88,7 @@ else {
     $decision = "allow"
 }
 
-Write-GuardEvent -RepoRoot $repoRoot -ActionName $Action -Decision $decision -ReasonText $denyReason -Actor $Actor -FeatureDirectory $handoffFeatureDir
+Write-GuardEvent -RepoRoot $repoRoot -ActionName $Action -Decision $decision -ReasonText $denyReason -Actor $Actor -FeatureDirectory $checkedFeatureDir
 
 # FR-002: emit [bridge state] block on every allow/deny decision. The guard never mutates,
 # so we do NOT pass -EmitCompleteWarning. PriorActor is omitted (guard doesn't change actors).

@@ -14,7 +14,7 @@ Create `.specify/superpowers-handoff.json` so Spec Kit artifacts explicitly hand
    - `feature_directory`
    - `source_of_truth`
    - `supersedes: ["speckit.implement"]`
-   - `executor: "superpowers"`
+   - `executor` (`"speckit"` while `ready`, `"superpowers"` once execution starts)
    - Superpowers capabilities for implementation discipline
    - `status`
    - `artifact_owner`
@@ -46,4 +46,4 @@ Actor resolution order is:
 2. Environment variable `SPECKIT_BRIDGE_ACTOR`
 3. Deterministic fallback `unknown`
 
-If required feature artifacts are missing, the script writes status `blocked`. In that case, return to Spec Kit and regenerate or repair the missing artifacts before implementation.
+If required feature artifacts are missing, a `ready` write keeps `ready`, and the move to `executing` writes `blocked` instead. In either case, return to Spec Kit and regenerate or repair the missing artifacts before implementation.

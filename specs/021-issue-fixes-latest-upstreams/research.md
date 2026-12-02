@@ -23,7 +23,7 @@
 
 ## R3. Implement guard for `ready` handoffs (#21)
 
-**Decision**: Deny `speckit.implement` while the handoff is `ready` or `executing`; `blocked`, `complete`, and no handoff stay allowed. Marking the handoff `blocked` is the documented opt-out.
+**Decision**: Deny `speckit.implement` while the handoff is `ready` or `executing` for a feature; `blocked`, `complete`, archived (`ready` with no feature directory), and no handoff stay allowed. Marking the handoff `blocked` is the documented opt-out.
 
 **Rationale**: The handoff already declares `supersedes: ["speckit.implement"]` and the `before_implement` hook is described as blocking implement "for features handed off to Superpowers". Allowing core implement on `ready` let the bundled workflow skip the bridge silently. The maintainer chose this option.
 
