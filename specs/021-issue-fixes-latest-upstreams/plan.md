@@ -16,7 +16,7 @@ Fix issues #19–#22 in both script flavors, register the guard on `before_const
 
 **Target Platform**: WSL/Linux bash, Windows PowerShell 5.1+, macOS bash; Codex and Claude Code
 
-**Constraints**: Keep handoff v1, actor semantics, 3 commands, stable-alias URL, and the `>=0.8.10` runtime floor. No new script, state file, or runner. PowerShell cannot run in this WSL session; PowerShell changes are verified by the hosted Windows release gate.
+**Constraints**: Keep handoff v1, actor semantics, 3 commands, stable-alias URL, and the `>=0.8.10` runtime floor. No new script, state file, or runner. PowerShell changes are verified with native Windows PowerShell 5.1 through WSL interop and by the hosted Windows release gate.
 
 ## Constitution Check
 
@@ -29,7 +29,7 @@ Fix issues #19–#22 in both script flavors, register the guard on `before_const
 | V. Vendor-Managed Boundaries | Vendor sources refreshed from Spec Kit 1.4.6; generated skills untouched | PASS |
 | VI. Native-First Compatibility | Uses Spec Kit's own `before_constitution` event and workflow overlay mechanism | PASS |
 
-> **Release gate**: the published v1.4.0 ZIP is installed from its public URL in `../test_specify_superpower` before the handoff completes. A native Windows sandbox is not available in this session; the hosted Windows gate is the Windows evidence.
+> **Release gate**: the published v1.4.0 ZIP is installed from its public URL in `../test_specify_superpower` before the handoff completes. The Windows row uses native Windows PowerShell 5.1 through WSL interop plus the hosted Windows gate.
 >
 > **Native-First gate**: (1) Upstream already dispatches `before_constitution` and composes workflows through overlays, so the bridge only registers a hook and ships an overlay file. (2) Extensions cannot ship workflows upstream today, so an overlay is the upstream-supported place; no runtime is added.
 

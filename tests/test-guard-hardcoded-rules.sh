@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test for the 5 hardcoded guard rules (FR-007 + research.md R3 + CLAUDE.md):
-#   R1: deny speckit.implement when handoff status is ready or executing
-#       (allowed again once the handoff is blocked or complete; issue #21)
+#   R1: deny speckit.implement when handoff status is ready or executing for a feature
+#       (allowed again once the handoff is blocked, complete, or archived; issue #21)
 #   R2: deny superpowers:writing-plans when active feature has spec.md + plan.md
 #   R3: deny superpowers:brainstorming when active feature has spec.md + plan.md
 #   R4: deny speckit.constitution when handoff status == executing
@@ -151,6 +151,12 @@ for released_status in blocked complete; do
     run_guard "speckit.implement"
     [ "$RUN_EXIT" -eq 0 ] || fail "R1: speckit.implement should be allowed while $released_status; got exit $RUN_EXIT"
 done
+
+# R1: an archived handoff (ready, no feature directory) does not own implementation.
+write_executing_handoff "$ACTIVE_FEATURE" ready
+jq '.feature_directory = null' "$HANDOFF_PATH" > "$HANDOFF_PATH.tmp" && mv "$HANDOFF_PATH.tmp" "$HANDOFF_PATH"
+run_guard "speckit.implement"
+[ "$RUN_EXIT" -eq 0 ] || fail "R1: speckit.implement should be allowed for an archived handoff; got exit $RUN_EXIT"
 
 # R2: deny superpowers:writing-plans when active feature has spec.md + plan.md
 write_executing_handoff "$ACTIVE_FEATURE"

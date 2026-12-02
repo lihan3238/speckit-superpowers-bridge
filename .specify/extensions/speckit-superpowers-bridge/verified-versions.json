@@ -20,7 +20,7 @@
       "status": "passed",
       "spec_kit_version": "1.4.6",
       "evidence": "specs/021-issue-fixes-latest-upstreams/verification.md",
-      "notes": "The hosted Windows release gate runs the native PowerShell smoke, including the #20-#22 cases, plus readiness self-tests; a release is published only after it passes. No native Windows sibling sandbox was run for v1.4.0."
+      "notes": "Native Windows PowerShell 5.1 runs of tests/test-release-powershell.ps1 (including the #20-#22 cases), the v1.4.0 readiness validator, and its self-tests pass, and the hosted Windows release gate runs the same checks before publication."
     },
     {
       "name": "macOS bash",

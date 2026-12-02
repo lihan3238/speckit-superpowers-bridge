@@ -147,7 +147,7 @@ release ZIP installs in a separate consumer project or `../test_specify_superpow
 
 The bridge guard at `.specify/extensions/speckit-superpowers-bridge/scripts/{powershell,bash}/guard-command.*` enforces 5 hardcoded rules (no matrix lookup):
 
-1. Deny `speckit.implement` when handoff status is `ready` or `executing` (mark the handoff `blocked` to implement with core `speckit.implement` instead).
+1. Deny `speckit.implement` when handoff status is `ready` or `executing` for a feature; an archived handoff names no feature (mark the handoff `blocked` to implement with core `speckit.implement` instead).
 2. Deny `superpowers:writing-plans` or `:brainstorming` when active feature has both `spec.md` and `plan.md` (absolute feature directories are used as-is).
 3. Deny `speckit.constitution` when handoff status is `executing` (reached through the `before_constitution` hook).
 4. Allow any other `speckit.*` command.

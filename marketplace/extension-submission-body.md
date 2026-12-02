@@ -109,7 +109,7 @@ bridge, superpowers, cross-agent, tdd, workflow
 | Target | Result | Evidence |
 |---|---|---|
 | Linux bash | PASS | `bash tests/run-all.sh` (10/10) on Spec Kit 1.4.6, ShellCheck, source/package validators, and WSL2 sandbox cycles for the Claude and Codex integrations. |
-| Windows PowerShell 5.1+ | PASS | Hosted Windows release gate: native `tests/test-release-powershell.ps1` (including the #20–#22 cases), readiness validation, and release-tooling self-tests. No native Windows sibling sandbox for v1.4.0. |
+| Windows PowerShell 5.1+ | PASS | Native Windows PowerShell 5.1 and the hosted Windows release gate: `tests/test-release-powershell.ps1` (including the #20–#22 cases), readiness validation, and release-tooling self-tests. |
 | macOS bash | PASS | GitHub-hosted native macOS release gate runs the full bash suite and the Issue #13 portability regression; no local public-artifact sandbox claim. |
 | Codex | PASS | Codex CLI `0.172.0` live run in the sandbox invoked the generated `$speckit-speckit-superpowers-bridge-guard` skill; Spec Kit 1.4.6 generated all bridge skills for the Codex integration. |
 | Claude Code | PASS | Claude Code `2.1.334` implemented and verified v1.4.0 and, in a live sandbox run, invoked the generated `/speckit-speckit-superpowers-bridge-guard` skill. Superpowers 7.0.2 compatibility rests on a source audit and the adapter contract test. |

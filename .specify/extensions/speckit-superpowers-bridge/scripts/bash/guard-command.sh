@@ -44,20 +44,23 @@ if [ -f "$HANDOFF_PATH" ]; then
     handoff_feature_dir="$(jq -r '.feature_directory // empty' "$HANDOFF_PATH" 2>/dev/null || true)"
 fi
 
-[ -n "$TARGET_FEATURE_DIRECTORY" ] && handoff_feature_dir="$TARGET_FEATURE_DIRECTORY"
+# Rule 2 checks the explicit target when given; rule 1 uses the handoff's own feature.
+checked_feature_dir="$handoff_feature_dir"
+[ -n "$TARGET_FEATURE_DIRECTORY" ] && checked_feature_dir="$TARGET_FEATURE_DIRECTORY"
 
 decision=""
 deny_reason=""
 
-if [ "$ACTION" = "speckit.implement" ] && { [ "$handoff_status" = "ready" ] || [ "$handoff_status" = "executing" ]; }; then
+# An archived handoff is ready with no feature directory; it does not own implementation.
+if [ "$ACTION" = "speckit.implement" ] && [ -n "$handoff_feature_dir" ] && { [ "$handoff_status" = "ready" ] || [ "$handoff_status" = "executing" ]; }; then
     decision="deny"
     deny_reason="speckit.implement blocked while superpowers handoff is $handoff_status; implement through the speckit-superpowers-bridge skill, or mark the handoff blocked to opt out"
-elif { [ "$ACTION" = "superpowers:writing-plans" ] || [ "$ACTION" = "superpowers:brainstorming" ]; } && [ -n "$handoff_feature_dir" ]; then
+elif { [ "$ACTION" = "superpowers:writing-plans" ] || [ "$ACTION" = "superpowers:brainstorming" ]; } && [ -n "$checked_feature_dir" ]; then
     # update-handoff keeps out-of-repo feature directories absolute; use them as-is.
-    if [[ "$handoff_feature_dir" = /* ]]; then
-        feature_full="$handoff_feature_dir"
+    if [[ "$checked_feature_dir" = /* ]]; then
+        feature_full="$checked_feature_dir"
     else
-        feature_full="$REPO_ROOT/$handoff_feature_dir"
+        feature_full="$REPO_ROOT/$checked_feature_dir"
     fi
     if [ -f "$feature_full/spec.md" ] && [ -f "$feature_full/plan.md" ]; then
         decision="deny"
@@ -78,7 +81,7 @@ mkdir -p "$SPECIFY_DIR"
 jq -nc \
     --arg timestamp "$(timestamp_iso)" \
     --arg decision "$decision" \
-    --arg feature_directory "$handoff_feature_dir" \
+    --arg feature_directory "$checked_feature_dir" \
     --arg reason "$deny_reason" \
     --arg actor "$ACTOR" \
     --arg checked_action "$ACTION" \

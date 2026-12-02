@@ -83,6 +83,18 @@ try {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $archive -Actor codex | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "auto-archive-handoff failed" }
 
+    # An archived handoff (ready, no feature directory) does not own implementation.
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action speckit.implement -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "guard denied speckit.implement for an archived handoff" }
+
+    # Issue #22: with no handoff feature, only the explicit target can trigger the planning rule.
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex | Out-Null
+    if ($LASTEXITCODE -ne 0) { Fail "guard denied writing-plans with no handoff feature and no target" }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex -TargetFeatureDirectory "specs/001-ps-release-smoke" | Out-Null
+    if ($LASTEXITCODE -ne 1) { Fail "issue #22: guard ignored a relative target with spec.md and plan.md" }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex -TargetFeatureDirectory $featureDir | Out-Null
+    if ($LASTEXITCODE -ne 1) { Fail "issue #22: guard allowed writing-plans for an absolute in-repo target" }
+
     $handoffPath = Join-Path $tempRoot ".specify/superpowers-handoff.json"
 
     # Issue #20: a new ready handoff follows .specify/feature.json, not the prior handoff.
@@ -100,10 +112,6 @@ try {
     if ($handoff.feature_directory -ne "specs/002-ps-next-feature") {
         Fail "issue #20: ready handoff resolved '$($handoff.feature_directory)' instead of feature.json"
     }
-
-    # Issue #22: an absolute in-repo target is used as-is by the guard.
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $guard -Action "superpowers:writing-plans" -Actor codex -TargetFeatureDirectory $secondFeature | Out-Null
-    if ($LASTEXITCODE -ne 1) { Fail "issue #22: guard allowed writing-plans for an absolute in-repo target" }
 
     # Issue #22: a sibling directory that shares the repo-root prefix stays absolute.
     $siblingRoot = "$tempRoot-extra"
